@@ -9,7 +9,7 @@ icon: "gift"
 
 | Recurso | Free |
 | --- | --- |
-| Memória | 100 MB |
+| Memória | 100 MB, ou 256 MB [com boost](#mais-memória-com-boost) |
 | Processador | 0,25 vCPU |
 | Projetos | 1 bot |
 | Tamanho do .zip | Até 5 MB |
@@ -27,7 +27,7 @@ Toda conta nova começa no Free, mas o bot só sobe depois de você pegar a vaga
 
 ## A vaga pelo Discord
 
-A vaga do Free é pega no [Discord da Cube](https://discord.gg/pv6D9tUsDV), com o comando `/free` no canal **🔧・commands**. As respostas do bot só aparecem para você. Fora desse canal, o `/free` e o `/meta` só avisam onde usar.
+A vaga do Free é pega no [Discord da Cube](https://discord.gg/pv6D9tUsDV), com o comando `/free` no canal **🔧・comandos**. As respostas do bot só aparecem para você. Fora desse canal, o `/free` e o `/meta` só avisam onde usar.
 
 Não lembra os comandos? Use `/ajuda` em qualquer canal, ou marque o bot no canal de comandos: ele responde o que faz, os comandos e os links úteis.
 
@@ -36,7 +36,7 @@ Não lembra os comandos? Use `/ajuda` em qualquer canal, ou marque o bot no cana
     Ligue a sua conta do Discord à conta da Cube em [Integrações](https://app.cubehosting.com.br/integrations). Veja [Entrar com Discord](/account/security#entrar-com-discord).
   </Step>
   <Step title="Use /free">
-    No canal **🔧・commands** do servidor da Cube, use `/free`. Se houver vaga, ela é sua na hora, e a resposta diz quando a meta começa.
+    No canal **🔧・comandos** do servidor da Cube, use `/free`. Se houver vaga, ela é sua na hora, e a resposta diz quando a meta começa.
   </Step>
   <Step title="Bata a meta da semana">
     Mande mensagens no canal da meta durante a semana. Veja o seu progresso com `/meta` no canal de comandos.
@@ -44,13 +44,13 @@ Não lembra os comandos? Use `/ajuda` em qualquer canal, ou marque o bot no cana
 </Steps>
 
 - **Vagas limitadas, sem fila.** Com todas ocupadas, o `/free` avisa que está lotado. Quando alguém perde a vaga, ela fica livre para o próximo `/free`.
-- **Uma vez por conta.** O Free vale uma vez por conta do Discord e uma vez por conta da Cube. Quem perde a vaga pela meta não pega outra.
+- **Uma vez por conta.** O Free vale uma vez por conta do Discord e uma vez por conta da Cube. Quem perde a vaga pela meta não pega outra, a não ser que dê [boost](#mais-memória-com-boost).
 - **A conta do Discord precisa ter mais de 30 dias.**
 - **Plano pago não pega o Free.** Se você assinar um plano com a vaga, ela fica livre para outra pessoa em até um minuto. Voltando ao Free, use `/free` de novo com o mesmo Discord e a mesma conta.
 
 ## A meta da semana
 
-Para manter a vaga, mande **pelo menos 5 mensagens por dia em 4 dos 7 dias** no canal da meta. A semana vai de segunda a domingo, no horário de Brasília.
+Para manter a vaga, mande **pelo menos 3 mensagens por dia em 3 dos 7 dias** no canal da meta. A semana vai de segunda a domingo, no horário de Brasília.
 
 - A meta começa na **primeira semana cheia** depois do `/free`. Quem pega a vaga numa quarta começa a contar na segunda seguinte.
 - Conta **1 mensagem por minuto**, com **5 ou mais letras ou números** e **diferente das suas últimas**: a mesma mensagem de novo em 30 minutos não conta, mesmo alternando entre duas. Emoji, figurinha e menção não contam, e maiúsculas, pontuação, emoji e espaços a mais não fazem uma mensagem nova.
@@ -58,6 +58,24 @@ Para manter a vaga, mande **pelo menos 5 mensagens por dia em 4 dos 7 dias** no 
 - Contam só as mensagens do **Discord que usou o `/free`**, enquanto ele estiver vinculado à conta da vaga. Se você desvincular ou trocar o Discord, as mensagens param de contar; vincule de novo o mesmo Discord em [Integrações](https://app.cubehosting.com.br/integrations).
 - O bot da Cube guarda só quantas mensagens contaram em cada dia. Ele não guarda o texto das mensagens.
 - `/meta` mostra os dias da semana, quantas mensagens contaram e quantos dias faltam.
+
+## Mais memória com boost
+
+Quem dá boost (impulsiona) no [Discord da Cube](https://discord.gg/pv6D9tUsDV) tem o Free com **256 MB** em vez de 100 MB, **sem a meta da semana** e sem depender de vaga livre.
+
+<Steps>
+  <Step title="Vincule o Discord">
+    Use em [Integrações](https://app.cubehosting.com.br/integrations) o mesmo Discord que vai dar o boost.
+  </Step>
+  <Step title="Dê boost no servidor">
+    Pelo próprio Discord, no menu do servidor.
+  </Step>
+  <Step title="Use /free">
+    Se você já tem a vaga, a memória nova chega sozinha em até 10 minutos. Depois, aumente a memória do bot em **Configurações** do projeto.
+  </Step>
+</Steps>
+
+Vale enquanto o boost durar. Se ele acabar, você recebe um aviso por e-mail e por mensagem direta e tem **3 dias** para dar boost de novo. Depois disso, a conta volta a 100 MB, a meta volta a valer na segunda seguinte e o que estiver ligado acima de 100 MB para. Nada é apagado.
 
 ## Se você não bater a meta
 
