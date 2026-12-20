@@ -21,3 +21,13 @@ samp {
 #localization-select-trigger {
   display: none !important;
 }
+
+/* Banner do topo das páginas (scripts/banners): a cena do assunto e o símbolo da Cube. */
+.cube-banner {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin: 0 0 1.5rem;
+}

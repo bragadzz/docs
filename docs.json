@@ -83,16 +83,26 @@
                   "hosting/lavalink",
                   "hosting/environment-variables",
                   "hosting/files",
-                  "hosting/backups",
                   "hosting/versions",
-                  "hosting/databases",
-                  "hosting/blob",
-                  "hosting/logs-and-metrics",
-                  "hosting/analytics",
-                  "hosting/alerts",
                   "hosting/domains",
                   "hosting/source-code",
                   "hosting/zip-limits"
+                ]
+              },
+              {
+                "group": "Dados",
+                "pages": [
+                  "hosting/databases",
+                  "hosting/blob",
+                  "hosting/backups"
+                ]
+              },
+              {
+                "group": "Acompanhar",
+                "pages": [
+                  "hosting/logs-and-metrics",
+                  "hosting/analytics",
+                  "hosting/alerts"
                 ]
               },
               {
