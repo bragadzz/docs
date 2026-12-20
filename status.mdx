@@ -1,6 +1,6 @@
 ---
 title: "Status dos serviços"
-description: "status.cubehosting.com.br mostra se a Cube está no ar agora, medido a cada minuto de fora dos nossos servidores, com 90 dias de histórico por serviço e os incidentes."
+description: "status.cubehosting.com.br mostra se a Cube está no ar agora, medido a cada minuto de fora dos nossos servidores, com os últimos 30 dias de cada serviço e os incidentes."
 icon: "activity"
 ---
 
@@ -12,14 +12,14 @@ Algo parou e você quer saber se é com você ou com a Cube? Abra **[status.cube
   <Card title="Status de agora" icon="circle-check">
     Cada serviço aparece como **Funcionando**, **Instável** (1 ou 2 minutos com falha), **Fora do ar** (3 minutos seguidos ou mais, com o "desde") ou **Sem medição**.
   </Card>
-  <Card title="90 dias de histórico" icon="chart-no-axes-column">
-    Uma barra por dia, na cor do pior do dia: sem falha, até 15 minutos com falha ou mais que isso. Passe o mouse, toque ou use as setas do teclado para ver os minutos.
+  <Card title="Últimos 30 dias" icon="chart-no-axes-column">
+    Uma barra por dia: verde com até 5 minutos de falha, amarela até 15 e vermelha acima disso. Passe o mouse, toque ou use as setas do teclado para ver os minutos.
   </Card>
   <Card title="Uptime medido" icon="ruler">
-    O percentual é o de minutos sem falha no período medido, nunca arredondado para cima. Dia sem medição fica cinza e não entra na conta.
+    O percentual é o de minutos sem falha nos últimos 30 dias, nunca arredondado para cima. Dia sem medição fica cinza e não entra na conta.
   </Card>
   <Card title="Incidentes" icon="triangle-alert">
-    O que aconteceu e o que a equipe fez, com cada atualização na ordem em que saiu. Os dos últimos 90 dias ficam na página.
+    O que aconteceu e o que a equipe fez, com cada atualização na ordem em que saiu. Os dos últimos 30 dias ficam na página.
   </Card>
   <Card title="Manutenção programada" icon="wrench">
     A parada planejada fica no topo da página, com o horário de começo e de fim e os serviços que param, até acabar. Avisamos com pelo menos 24 horas de antecedência sempre que der.
