@@ -1,0 +1,131 @@
+---
+title: "Como migrar da Vercel para a Cube"
+sidebarTitle: "Vercel"
+description: "Leve um site da Vercel para a Cube: Next.js como site Node.js, Vite e React como site HTML, as variáveis pelo vercel env pull e o domínio."
+icon: "arrow-right-left"
+---
+
+<img src="/images/banners/comecando.png" alt="" className="cube-banner" noZoom />
+
+Seu site sai da Vercel em cinco passos: o código, o `cube.json`, as variáveis, o banco e o domínio. O site continua no ar lá até o último passo, então dá para testar tudo antes de trocar.
+
+<Note>
+  Sites são dos planos pagos, a partir do **Block**. Bancos de dados vêm a partir do **Stack**. Veja os [planos](/account/plans).
+</Note>
+
+## 1. Leve o código
+
+O projeto da Vercel vem de um repositório do GitHub. Na Cube, use o mesmo repositório: em **Novo projeto**, aba **GitHub**, escolha o repositório e a branch. Cada push vira um deploy. Num monorepo, preencha a **Pasta raiz**, a mesma *Root Directory* da Vercel. Veja [Deploy pelo GitHub](/github).
+
+## 2. Escreva o cube.json
+
+O caminho depende do framework.
+
+<Tabs>
+  <Tab title="Next.js">
+    O Next.js roda como um site Node.js, com o servidor dele. O `npm run build` roda sozinho a cada envio.
+
+    ```json cube.json
+    {
+      "name": "Meu site",
+      "type": "site",
+      "language": "node",
+      "version": "22",
+      "command": "npx next start -H 0.0.0.0 -p $PORT",
+      "memoryMb": 1024
+    }
+    ```
+
+    Rotas de API, páginas com servidor, middleware e os `redirects` e `rewrites` do `next.config` funcionam. Veja [Sites e APIs](/hosting/sites-and-apis).
+  </Tab>
+  <Tab title="Vite, React, Astro">
+    Um site sem servidor vira um [site HTML](/hosting/static-site). A Cube não roda o build do site HTML: rode no seu computador e envie o resultado.
+
+    1. Rode `npm run build`. Sai a pasta `dist` (no Create React App, `build`).
+    2. Ponha um `cube.json` com a pasta servida:
+
+       ```json cube.json
+       {
+         "name": "Meu site",
+         "language": "static",
+         "root": "dist"
+       }
+       ```
+
+    3. App com rotas no navegador (React Router, Vue Router)? Copie o `index.html` para `404.html` dentro da `dist`. Assim qualquer rota abre o app.
+    4. Envie o `.zip` do projeto, sem o `node_modules`.
+  </Tab>
+</Tabs>
+
+<Warning>
+  As variáveis de ambiente chegam ao app quando ele inicia, **não durante o build**. As que o framework embute no build (`NEXT_PUBLIC_…`, `VITE_…`) ficam vazias. Ponha esses valores públicos num arquivo do projeto, como `.env.production`. Nunca ponha um segredo nesse arquivo.
+</Warning>
+
+O que não roda na Cube:
+
+- **Funções da pasta `api/`** fora do Next.js (as *Serverless Functions* de um site Vite, por exemplo). Leve essa parte para um [site Node.js ou Python](/hosting/sites-and-apis), num projeto à parte.
+- **O `vercel.json`** (`rewrites`, `redirects`, `headers`, `crons`). No Next.js, use o `next.config`. No site HTML, o `404.html` cobre as rotas do app.
+
+## 3. Copie as variáveis
+
+Pelo Vercel CLI, na pasta do projeto ligada à Vercel (`vercel link`):
+
+```bash
+vercel env pull .env.vercel --environment=production
+```
+
+Abra o arquivo e **tire as que começam com `VERCEL_`** e as que apontam para um banco que você vai trazer (passo 4). Depois, no projeto, vá em **Configurações** › **Variáveis de ambiente** › **Importar .env** e escolha o arquivo. As aspas saem sozinhas. Apague o `.env.vercel` do seu computador quando terminar. Veja [Variáveis de ambiente](/hosting/environment-variables).
+
+## 4. O banco
+
+O banco que o site usa pode **continuar onde está**: a URL dele segue nas variáveis, e o site conecta de fora como antes.
+
+Para trazer um PostgreSQL para a Cube:
+
+<Steps>
+  <Step title="Crie o banco na Cube">
+    Na página **Bancos de dados** do painel, crie um PostgreSQL e ligue ao projeto com **Ligar a um projeto**. Veja [Bancos de dados](/hosting/databases).
+  </Step>
+  <Step title="Gere o dump do banco atual">
+    Use a URL de conexão direta do banco (sem o pool de conexões), que está nas variáveis do projeto na Vercel:
+
+    ```bash
+    pg_dump -Fc --no-owner --no-acl "<URL do banco>" -f vercel.dump
+    ```
+  </Step>
+  <Step title="Restaure pelo túnel">
+    Ligue o [Acesso externo](/hosting/databases#acesso-externo) do banco, abra o túnel e, na pasta do certificado:
+
+    ```bash
+    pg_restore --no-owner --no-acl -d "host=127.0.0.1 port=15432 user=cube dbname=loja_db sslmode=verify-full sslrootcert=cube-ca.pem sslcert=loja-db.crt sslkey=loja-db.key" vercel.dump
+    ```
+
+    Troque `loja-db` e `loja_db` pelos nomes do seu banco. A senha é a do banco, em **Conexão**.
+  </Step>
+</Steps>
+
+## 5. Aponte o domínio
+
+Teste o site no endereço `https://nome.cubehost.dev` primeiro. Quando estiver tudo certo:
+
+1. No site, em **Configurações** › **Rede**, clique em **Adicionar domínio**.
+2. Onde o DNS do domínio está (na Vercel ou no seu provedor), troque o registro que aponta para a Vercel por um `CNAME` para `domains.cubehost.dev` e crie o `TXT` que o painel mostra.
+3. Espere o **Ativo**. O HTTPS sai sozinho. Depois, tire o domínio do projeto na Vercel.
+
+Domínio na raiz (`loja.com.br`, sem nada antes)? Veja [Domínio na raiz](/hosting/domains#domínio-na-raiz).
+
+## O que muda
+
+| Na Vercel | Na Cube |
+| --- | --- |
+| Next.js | Site Node.js com `next start` |
+| Site Vite, React ou Astro | [Site HTML](/hosting/static-site), com o build feito no seu computador |
+| Variáveis de ambiente | [Variáveis de ambiente](/hosting/environment-variables), que chegam ao app no início |
+| Preview de cada branch | Um projeto por branch, se quiser: cada um escolhe a sua no [GitHub](/github) |
+| Analytics | [Análise das visitas](/hosting/analytics), sem cookie |
+
+## Antes de desligar na Vercel
+
+- O site abre no domínio, com HTTPS.
+- As páginas com variáveis públicas (`NEXT_PUBLIC_…`, `VITE_…`) mostram os valores certos.
+- O login, os formulários e os webhooks funcionam no endereço novo.

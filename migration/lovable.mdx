@@ -1,0 +1,95 @@
+---
+title: "Como hospedar um app do Lovable na Cube"
+sidebarTitle: "Lovable"
+description: "Leve um app do Lovable para a Cube pelo GitHub: cada mudança no Lovable vira deploy, o login do Supabase continua e o domínio aponta para cá."
+icon: "arrow-right-left"
+---
+
+<img src="/images/banners/comecando.png" alt="" className="cube-banner" noZoom />
+
+Um app do Lovable entra na Cube pelo GitHub, e cada mudança que você faz no Lovable vira um deploy aqui. O banco, o login e os arquivos continuam no Supabase: só o site muda de lugar.
+
+<Note>
+  Sites são dos planos pagos, a partir do **Block**. O mínimo de memória de um site é **512 MB**. Veja os [planos](/account/plans).
+</Note>
+
+## 1. Ligue o Lovable ao GitHub
+
+No Lovable, conecte o projeto ao GitHub. O Lovable cria um repositório com o código do app e manda cada mudança para ele.
+
+## 2. Ajuste o vite.config
+
+O app do Lovable é um app Vite. Na Cube, ele roda com o `vite preview`, que serve o build pronto. O `vite preview` só atende o endereço do seu computador, então libere os outros endereços no `vite.config.ts`, ao lado do bloco `server`:
+
+```ts vite.config.ts
+export default defineConfig(({ mode }) => ({
+  server: {
+    host: "::",
+    port: 8080,
+  },
+  preview: {
+    allowedHosts: true,
+  },
+  // o resto fica como está
+}));
+```
+
+Dá para pedir a mudança ao próprio Lovable, no chat, ou editar o arquivo no GitHub.
+
+<Warning>
+  Sem o `allowedHosts`, o site responde **Blocked request. This host is not allowed** no endereço `.cubehost.dev` e no seu domínio.
+</Warning>
+
+## 3. Ponha o cube.json no repositório
+
+Crie o arquivo `cube.json` na raiz do repositório (pelo Lovable ou no GitHub):
+
+```json cube.json
+{
+  "name": "Meu app",
+  "type": "site",
+  "language": "node",
+  "command": "npx vite preview --host 0.0.0.0 --port $PORT"
+}
+```
+
+O `npm run build` roda sozinho a cada envio, e o `vite preview` serve a pasta `dist` na porta da variável `PORT`. As rotas do app (como `/sobre`) abrem direto.
+
+## 4. Crie o projeto na Cube
+
+<Steps>
+  <Step title="Conecte o GitHub">
+    Em [Integrações](https://app.cubehosting.com.br/integrations), clique em **Conectar o GitHub** e libere o repositório do Lovable. Veja [Deploy pelo GitHub](/github).
+  </Step>
+  <Step title="Novo projeto pelo GitHub">
+    Em **Novo projeto**, aba **GitHub**, escolha o repositório e a branch `main`. Clique em **Analisar e configurar**: o `cube.json` preenche tudo. Confira e clique em **Enviar e instalar**.
+  </Step>
+  <Step title="Abra o endereço">
+    O app fica no ar em `https://nome.cubehost.dev`. Daí em diante, cada mudança no Lovable chega ao GitHub e vira um deploy na Cube.
+  </Step>
+</Steps>
+
+## 5. Libere o endereço novo no Supabase
+
+Se o app tem login, o Supabase só volta para os endereços que ele conhece. No painel do Supabase, abra **Authentication** › **URL Configuration** e:
+
+- adicione `https://nome.cubehost.dev/**` (e o seu domínio, quando tiver) em **Redirect URLs**;
+- quando o domínio estiver no ar, ponha ele em **Site URL**.
+
+Sem isso, o login e os e-mails de confirmação levam ao endereço antigo.
+
+<Tip>
+  As chaves que o app usa no navegador (a URL do Supabase e a chave pública) já vêm no código que o Lovable gera. Se o seu app lê alguma variável `VITE_…`, ponha o valor num arquivo `.env.production` do repositório: as variáveis de ambiente da Cube chegam ao app no início, não ao build. Nunca ponha uma chave secreta nesse arquivo.
+</Tip>
+
+## 6. Aponte o domínio
+
+1. No site, em **Configurações** › **Rede**, clique em **Adicionar domínio**.
+2. No seu provedor de DNS, crie o `CNAME` para `domains.cubehost.dev` e o `TXT` que o painel mostra. Se o domínio estava ligado ao Lovable, troque os registros antigos por esses.
+3. Espere o **Ativo**. O HTTPS sai sozinho.
+
+Domínio na raiz (`loja.com.br`, sem nada antes)? Veja [Domínio na raiz](/hosting/domains#domínio-na-raiz).
+
+## Sem GitHub: site HTML
+
+Prefere não ligar o GitHub? Baixe o código, rode `npm install` e `npm run build` no seu computador e envie a pasta `dist` como [site HTML](/hosting/static-site), com um `cube.json` de `"language": "static"` e `"root": "dist"`. Copie o `index.html` para `404.html` dentro da `dist`, para as rotas do app abrirem. Nesse caminho, cada mudança no Lovable pede um build e um envio novos.

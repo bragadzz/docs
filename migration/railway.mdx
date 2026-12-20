@@ -1,0 +1,147 @@
+---
+title: "Como migrar do Railway para a Cube"
+sidebarTitle: "Railway"
+description: "Leve um serviço do Railway para a Cube: o repositório pelo GitHub, o startCommand no cube.json, as variáveis pelo .env, o banco num dump e o domínio."
+icon: "arrow-right-left"
+---
+
+<img src="/images/banners/comecando.png" alt="" className="cube-banner" noZoom />
+
+Seu app sai do Railway em cinco passos: o código, o `cube.json`, as variáveis, o banco e o domínio. Cada **serviço** do Railway vira um **projeto** na Cube. O app continua no ar lá até o último passo, então dá para testar tudo antes de trocar.
+
+<Note>
+  Sites e APIs são dos planos pagos, a partir do **Block**. Bancos de dados vêm a partir do **Stack**. Veja os [planos](/account/plans).
+</Note>
+
+## 1. Leve o código
+
+O serviço do Railway costuma vir de um repositório do GitHub. Na Cube, use o mesmo repositório:
+
+1. Conecte o GitHub em [Integrações](https://app.cubehosting.com.br/integrations).
+2. Em **Novo projeto**, aba **GitHub**, escolha o repositório e a branch.
+3. Num repositório com mais de um serviço, preencha a **Pasta raiz** (a mesma *Root Directory* do serviço no Railway, como `apps/api`).
+
+Cada push vira um deploy. Veja [Deploy pelo GitHub](/github). Prefere sem GitHub? Envie um `.zip` com o código-fonte, sem `node_modules` e sem `.env`.
+
+## 2. Escreva o cube.json
+
+O [`cube.json`](/cube-json) fica na raiz do repositório (ou da Pasta raiz) e diz como rodar o app:
+
+| No Railway | No `cube.json` |
+| --- | --- |
+| `deploy.startCommand` do `railway.json` ou `railway.toml` | `command` |
+| `build.buildCommand` | `build` (sem ele, o script `build` do `package.json` roda sozinho) |
+| Serviço com domínio público | `"type": "site"` |
+| Serviço sem domínio (worker, bot) | `"type": "bot"` |
+| A versão que o build detectou | `version` |
+
+O app precisa escutar em **`0.0.0.0`**, na porta da variável `PORT`. O Railway usa o mesmo nome de variável, então o código já lê a porta certa.
+
+<CodeGroup>
+```json railway.json
+{
+  "build": { "buildCommand": "npm run build" },
+  "deploy": { "startCommand": "node dist/server.js" }
+}
+```
+
+```json cube.json
+{
+  "name": "Minha API",
+  "type": "site",
+  "language": "node",
+  "version": "22",
+  "command": "node dist/server.js",
+  "build": "npm run build"
+}
+```
+</CodeGroup>
+
+O serviço usa um `Procfile` em vez do `railway.json`? Troque a linha `web:` pelo `command`, como no [guia do Heroku](/migration/heroku#2-troque-o-procfile-pelo-cube-json).
+
+## 3. Copie as variáveis
+
+Pegue as variáveis do serviço num formato de `.env`. Escolha um jeito:
+
+- **No Railway:** abra o serviço, aba **Variables**, e copie tudo pelo **Raw Editor**.
+- **Pelo Railway CLI**, na pasta ligada ao serviço:
+
+  ```bash
+  railway variables --kv > railway.env
+  ```
+
+**Tire as variáveis do banco** (como `DATABASE_URL`, que apontam para o banco do Railway) e as que começam com `RAILWAY_`. Depois, no projeto, vá em **Configurações** › **Variáveis de ambiente** › **Importar .env** e cole o texto ou escolha o arquivo. Apague o `railway.env` do seu computador quando terminar. Veja [Variáveis de ambiente](/hosting/environment-variables).
+
+## 4. Traga o banco
+
+Crie o banco na página **Bancos de dados** do painel e ligue ao projeto com **Ligar a um projeto**: a variável com a conexão entra sozinha, no lugar da referência `${{Postgres.DATABASE_URL}}` do Railway. Veja [Bancos de dados](/hosting/databases).
+
+Para trazer os dados:
+
+<Steps>
+  <Step title="Gere o dump no Railway">
+    Na aba **Variables** do serviço do banco, copie a URL pública (`DATABASE_PUBLIC_URL` no PostgreSQL, `MYSQL_PUBLIC_URL` no MySQL).
+
+    <CodeGroup>
+    ```bash PostgreSQL
+    pg_dump -Fc --no-owner --no-acl "<DATABASE_PUBLIC_URL>" -f railway.dump
+    ```
+
+    ```bash MySQL
+    mysqldump --single-transaction -h <host> -P <porta> -u <usuário> -p <banco> > railway.sql
+    ```
+    </CodeGroup>
+
+    No MySQL, o host, a porta, o usuário e o nome do banco estão na própria `MYSQL_PUBLIC_URL`.
+  </Step>
+  <Step title="Abra o túnel até o banco da Cube">
+    Na página do banco, ligue o **Acesso externo**, guarde o certificado e abra o túnel, como em [Acesso externo](/hosting/databases#acesso-externo).
+  </Step>
+  <Step title="Restaure">
+    Na pasta do certificado, com o túnel aberto. A senha é a do banco, em **Conexão**. Troque `loja-db` e `loja_db` pelos nomes do seu banco.
+
+    <CodeGroup>
+    ```bash PostgreSQL
+    pg_restore --no-owner --no-acl -d "host=127.0.0.1 port=15432 user=cube dbname=loja_db sslmode=verify-full sslrootcert=cube-ca.pem sslcert=loja-db.crt sslkey=loja-db.key" railway.dump
+    ```
+
+    ```bash MySQL
+    mysql -h 127.0.0.1 -P 13306 -u cube -p --ssl-mode=VERIFY_IDENTITY --ssl-ca=cube-ca.pem --ssl-cert=loja-db.crt --ssl-key=loja-db.key loja_db < railway.sql
+    ```
+    </CodeGroup>
+  </Step>
+  <Step title="Confira">
+    Abra a aba **Dados** do banco e veja as tabelas e as linhas.
+  </Step>
+</Steps>
+
+No MongoDB, o caminho é o mesmo, com o `mongodump` e o `mongorestore`: a página do banco mostra o comando de conectar pelo túnel. O Redis de cache pode começar vazio.
+
+## 5. Aponte o domínio
+
+Teste o app no endereço `https://nome.cubehost.dev` primeiro. Quando estiver tudo certo:
+
+1. No site, em **Configurações** › **Rede**, clique em **Adicionar domínio**.
+2. No seu provedor de DNS, troque o `CNAME` que aponta para o Railway por `domains.cubehost.dev` e crie o `TXT` que o painel mostra.
+3. Espere o **Ativo**. O HTTPS sai sozinho.
+
+Domínio na raiz (`loja.com.br`, sem nada antes)? Veja [Domínio na raiz](/hosting/domains#domínio-na-raiz).
+
+## O que muda
+
+| No Railway | Na Cube |
+| --- | --- |
+| Serviço | Projeto, do tipo `site` ou `bot` |
+| `railway.json` ou `railway.toml` | [`cube.json`](/cube-json) |
+| Root Directory | [Pasta raiz](/github#monorepo-pasta-raiz) |
+| Variáveis e referências entre serviços | [Variáveis de ambiente](/hosting/environment-variables); o banco entra pelo **Ligar banco** |
+| Rede privada (`*.railway.internal`) | Os projetos da sua conta chegam ao banco pelo nome dele, como `loja-db:5432` |
+| Volume | A pasta do projeto guarda arquivos entre reinícios, mas um deploy novo troca a pasta. Para uploads, use o [Blob](/hosting/blob) |
+| Logs do serviço | [Logs e métricas](/hosting/logs-and-metrics) no painel e na [CLI](/cli) |
+
+## Antes de desligar no Railway
+
+- O app abre no domínio, com HTTPS.
+- O login, os formulários e os webhooks funcionam no endereço novo.
+- O banco tem os dados de agora: se o app no Railway recebeu escritas depois do dump, faça um novo antes de trocar o domínio.
+- Cada serviço que roda sem domínio (worker, bot) virou um projeto `bot`.

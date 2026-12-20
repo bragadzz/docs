@@ -59,6 +59,15 @@
                 ]
               },
               {
+                "group": "Migrar para a Cube",
+                "pages": [
+                  "migration/heroku",
+                  "migration/railway",
+                  "migration/vercel",
+                  "migration/lovable"
+                ]
+              },
+              {
                 "group": "Tutoriais",
                 "pages": [
                   "tutorials/discord-bot-online-24-7",

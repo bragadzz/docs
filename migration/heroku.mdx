@@ -1,0 +1,186 @@
+---
+title: "Como migrar do Heroku para a Cube"
+sidebarTitle: "Heroku"
+description: "Leve um app do Heroku para a Cube: o Procfile vira o cube.json, as Config Vars entram pelo .env, o Postgres vem num dump e o domínio muda de CNAME."
+icon: "arrow-right-left"
+---
+
+<img src="/images/banners/comecando.png" alt="" className="cube-banner" noZoom />
+
+Seu app sai do Heroku em cinco passos: o código, o `cube.json`, as variáveis, o banco e o domínio. O app continua no ar lá até o último passo, então dá para testar tudo na Cube antes de trocar.
+
+<Note>
+  Sites e APIs são dos planos pagos, a partir do **Block**. Bancos de dados vêm a partir do **Stack**. Veja os [planos](/account/plans).
+</Note>
+
+## 1. Leve o código
+
+O código que está no Heroku é o do seu repositório. Use um dos dois caminhos:
+
+- **GitHub:** em **Novo projeto**, aba **GitHub**, escolha o repositório e a branch. Cada push vira um deploy. Veja [Deploy pelo GitHub](/github).
+- **.zip:** compacte a pasta do projeto, sem `node_modules`, `venv` e `.env`, e envie em **Novo projeto**.
+
+Envie o código-fonte: a Cube instala as dependências e faz o build a cada envio, como o Heroku. Veja [Envie o código-fonte](/hosting/source-code).
+
+## 2. Troque o Procfile pelo cube.json
+
+A Cube não lê o `Procfile`. Escreva um [`cube.json`](/cube-json) na raiz, ao lado dele:
+
+| No Heroku | No `cube.json` |
+| --- | --- |
+| A linha `web:` do `Procfile` | `command`, com `"type": "site"` |
+| A linha `release:` | Antes do comando, com `&&` |
+| A linha `worker:` | Um segundo projeto, do tipo `bot`, com o mesmo código |
+| `runtime.txt`, `.python-version` ou `engines` do `package.json` | `version` (a Cube não lê esses arquivos) |
+| O tamanho do dyno | `memoryMb` (site a partir de 512) |
+
+O seu app já lê a porta da variável `PORT`, e a Cube usa o mesmo nome. Só confira se ele escuta em **`0.0.0.0`**, não em `localhost`.
+
+<Tabs>
+  <Tab title="Node.js">
+    ```text Procfile
+    web: npm start
+    ```
+
+    ```json cube.json
+    {
+      "name": "Minha API",
+      "type": "site",
+      "language": "node",
+      "version": "22",
+      "command": "npm start"
+    }
+    ```
+
+    Se o `package.json` tem o script `build`, ele roda sozinho a cada envio.
+  </Tab>
+  <Tab title="Django">
+    ```text Procfile
+    release: python manage.py migrate
+    web: gunicorn meusite.wsgi
+    ```
+
+    ```json cube.json
+    {
+      "name": "Meu site",
+      "type": "site",
+      "language": "python",
+      "version": "3.12",
+      "command": "python manage.py migrate && python manage.py collectstatic --noinput && gunicorn meusite.wsgi -b 0.0.0.0:$PORT"
+    }
+    ```
+
+    O `collectstatic`, que o Heroku roda sozinho, entra no comando. No build ele não teria as suas variáveis (como a `SECRET_KEY`). Ponha o endereço novo no `ALLOWED_HOSTS`.
+  </Tab>
+  <Tab title="Flask">
+    ```text Procfile
+    web: gunicorn app:app
+    ```
+
+    ```json cube.json
+    {
+      "name": "Minha API",
+      "type": "site",
+      "language": "python",
+      "command": "gunicorn -w 2 -b 0.0.0.0:$PORT app:app"
+    }
+    ```
+  </Tab>
+  <Tab title="Rails">
+    ```text Procfile
+    release: bundle exec rails db:migrate
+    web: bundle exec puma -C config/puma.rb
+    ```
+
+    ```json cube.json
+    {
+      "name": "Meu app",
+      "type": "site",
+      "language": "ruby",
+      "command": "bundle exec rails db:migrate && bundle exec rails server -b 0.0.0.0 -p $PORT",
+      "build": "SECRET_KEY_BASE_DUMMY=1 bundle exec rails assets:precompile",
+      "memoryMb": 1024
+    }
+    ```
+
+    Ponha o endereço novo no `config.hosts`. Veja [Hospedar Ruby](/hosting/ruby).
+  </Tab>
+</Tabs>
+
+<Tip>
+  Usa `Pipfile` ou o Poetry antigo? Gere um `requirements.txt` antes de enviar, ou diga como instalar no `installCommand`. Veja [O arquivo cube.json](/cube-json).
+</Tip>
+
+## 3. Copie as variáveis
+
+As Config Vars saem num arquivo `.env` pelo Heroku CLI:
+
+```bash
+heroku config --shell --app meu-app > heroku.env
+```
+
+Abra o arquivo e **apague as linhas do banco e do Redis** (`DATABASE_URL`, `REDIS_URL`): na Cube, elas apontam para os bancos novos (passo 4). Depois, no projeto, vá em **Configurações** › **Variáveis de ambiente** › **Importar .env** e escolha o arquivo. Ele é lido no navegador, e as aspas do Heroku saem sozinhas.
+
+Apague o `heroku.env` do seu computador quando terminar: ele tem as suas senhas. Veja [Variáveis de ambiente](/hosting/environment-variables).
+
+## 4. Traga o banco
+
+Crie o banco na página **Bancos de dados** do painel e ligue ao projeto com **Ligar a um projeto**: a variável `DATABASE_URL` entra sozinha. Veja [Bancos de dados](/hosting/databases).
+
+Para trazer os dados do Heroku Postgres:
+
+<Steps>
+  <Step title="Gere o backup no Heroku">
+    ```bash
+    heroku pg:backups:capture --app meu-app
+    heroku pg:backups:download --app meu-app
+    ```
+
+    Sai o arquivo `latest.dump`.
+  </Step>
+  <Step title="Abra o túnel até o banco da Cube">
+    Na página do banco, ligue o **Acesso externo**, guarde o certificado e abra o túnel, como em [Acesso externo](/hosting/databases#acesso-externo).
+  </Step>
+  <Step title="Restaure">
+    Na pasta do certificado, com o túnel aberto. A senha é a do banco, em **Conexão**.
+
+    ```bash
+    pg_restore --no-owner --no-acl -d "host=127.0.0.1 port=15432 user=cube dbname=loja_db sslmode=verify-full sslrootcert=cube-ca.pem sslcert=loja-db.crt sslkey=loja-db.key" latest.dump
+    ```
+
+    Troque `loja-db` e `loja_db` pelos nomes do seu banco. Use o `pg_restore` da versão 17, a do banco da Cube.
+  </Step>
+  <Step title="Confira">
+    Abra a aba **Dados** do banco e veja as tabelas e as linhas.
+  </Step>
+</Steps>
+
+O Heroku Redis costuma guardar cache e filas: crie um banco Redis na Cube e deixe ele começar vazio.
+
+## 5. Aponte o domínio
+
+Teste o app no endereço `https://nome.cubehost.dev` primeiro. Quando estiver tudo certo:
+
+1. No site, em **Configurações** › **Rede**, clique em **Adicionar domínio**.
+2. No seu provedor de DNS, troque o `CNAME` que aponta para o Heroku (o `….herokudns.com`) por `domains.cubehost.dev` e crie o `TXT` que o painel mostra.
+3. Espere o **Ativo**. O HTTPS sai sozinho.
+
+Domínio na raiz (`loja.com.br`, sem nada antes)? Veja [Domínio na raiz](/hosting/domains#domínio-na-raiz).
+
+## O que muda
+
+| No Heroku | Na Cube |
+| --- | --- |
+| `Procfile` | [`cube.json`](/cube-json) |
+| Config Vars | [Variáveis de ambiente](/hosting/environment-variables), cifradas |
+| Heroku Postgres e Heroku Redis | [Bancos de dados](/hosting/databases) na rede da sua conta, com backup diário |
+| `heroku logs --tail` | [Logs e métricas](/hosting/logs-and-metrics) no painel e na [CLI](/cli) |
+| Heroku Scheduler | Um projeto do tipo `bot` com uma biblioteca de agendamento (como `node-cron` ou `APScheduler`) |
+| Arquivos gravados pelo app | Ficam na pasta do projeto entre reinícios, mas um deploy novo troca a pasta. Para uploads, use o [Blob](/hosting/blob) |
+
+## Antes de desligar no Heroku
+
+- O app abre no domínio, com HTTPS.
+- O login, os formulários e os webhooks funcionam no endereço novo.
+- O banco tem os dados de agora: se o app no Heroku recebeu escritas depois do dump, faça um novo antes de trocar o domínio.
+- Os workers rodam como projetos `bot`.
