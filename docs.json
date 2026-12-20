@@ -112,6 +112,19 @@
                 ]
               },
               {
+                "group": "E-mail",
+                "pages": [
+                  "hosting/email",
+                  "email/templates",
+                  "email/inboxes",
+                  "email/extra-emails",
+                  "email/contacts",
+                  "email/campaigns",
+                  "email/automations",
+                  "email/events"
+                ]
+              },
+              {
                 "group": "Acompanhar",
                 "pages": [
                   "hosting/logs-and-metrics",
