@@ -71,7 +71,11 @@
                 "group": "Tutoriais",
                 "pages": [
                   "tutorials/discord-bot-online-24-7",
-                  "tutorials/discord-py-bot"
+                  "tutorials/discord-py-bot",
+                  "tutorials/telegram-bot",
+                  "tutorials/whatsapp-bot",
+                  "tutorials/slack-bot",
+                  "tutorials/x-bot"
                 ]
               },
               {

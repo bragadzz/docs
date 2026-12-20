@@ -1,0 +1,117 @@
+---
+title: "Como hospedar um bot do Slack 24 horas"
+sidebarTitle: "Bot do Slack"
+description: "Hospede seu app do Slack com Bolt para JavaScript ou Python e Socket Mode: sem endereço público, online 24 horas, enviando só um .zip."
+icon: "hash"
+---
+
+Seu app do Slack fica online 24 horas na Cube com o Bolt e o **Socket Mode**. O app abre a conexão com o Slack e roda como **bot**, sem endereço público, em qualquer plano, até no Free.
+
+**Você vai precisar de:** uma conta na Cube, um workspace do Slack em que você pode instalar apps e a pasta com o código.
+
+<Steps>
+  <Step title="Crie o app no Slack">
+    Em [api.slack.com/apps](https://api.slack.com/apps), clique em **Create New App** › **From scratch**, dê um nome e escolha o workspace.
+
+    1. Em **Socket Mode**, ligue **Enable Socket Mode** e gere o token do app com o escopo `connections:write`. Ele começa com `xapp-`.
+    2. Em **OAuth & Permissions**, adicione os escopos do bot: `chat:write` e `channels:history`.
+    3. Em **Event Subscriptions**, ligue **Enable Events** e assine o evento `message.channels`.
+    4. Em **Install App**, instale no workspace e copie o **Bot User OAuth Token**. Ele começa com `xoxb-`.
+  </Step>
+  <Step title="Prepare o código">
+    Um app mínimo, que responde `pong` a quem manda `ping` num canal. Os dois tokens vêm das variáveis de ambiente `SLACK_BOT_TOKEN` e `SLACK_APP_TOKEN`.
+
+    <CodeGroup>
+    ```js index.js
+    const { App } = require('@slack/bolt');
+
+    const app = new App({
+      token: process.env.SLACK_BOT_TOKEN,
+      appToken: process.env.SLACK_APP_TOKEN,
+      socketMode: true,
+    });
+
+    app.message('ping', async ({ say }) => {
+      await say('pong');
+    });
+
+    (async () => {
+      await app.start();
+      console.log('App do Slack no ar');
+    })();
+    ```
+
+    ```json package.json
+    {
+      "name": "meu-app",
+      "main": "index.js",
+      "dependencies": {
+        "@slack/bolt": "^4.0.0"
+      }
+    }
+    ```
+
+    ```python main.py
+    import os
+
+    from slack_bolt import App
+    from slack_bolt.adapter.socket_mode import SocketModeHandler
+
+    app = App(token=os.environ["SLACK_BOT_TOKEN"])
+
+
+    @app.message("ping")
+    def ping(say):
+        say("pong")
+
+
+    SocketModeHandler(app, os.environ["SLACK_APP_TOKEN"]).start()
+    ```
+
+    ```text requirements.txt
+    slack_bolt>=1.21,<2
+    ```
+    </CodeGroup>
+  </Step>
+  <Step title="Compacte em .zip">
+    Compacte o **conteúdo** da pasta, sem `node_modules`, `venv` e o seu `.env`.
+
+    <CodeGroup>
+    ```bash macOS e Linux
+    cd meu-app
+    zip -r meu-app.zip . -x "node_modules/*" "venv/*" ".git/*" ".env"
+    ```
+
+    ```powershell Windows (PowerShell)
+    cd meu-app
+    Compress-Archive -Path index.js, package.json -DestinationPath meu-app.zip
+    ```
+    </CodeGroup>
+
+    No Windows, o comando leva só o que está na lista: num app em Python, troque por `main.py, requirements.txt`.
+  </Step>
+  <Step title="Envie pelo painel">
+    Em **Projetos**, clique em **Novo projeto** e arraste o `.zip`. Deixe a **Publicação na web** desligada.
+
+    Em **Variáveis de ambiente**, adicione `SLACK_BOT_TOKEN` com o token `xoxb-` e `SLACK_APP_TOKEN` com o token `xapp-`. Deixe **Iniciar assim que terminar** ligado e clique em **Enviar e instalar**.
+  </Step>
+  <Step title="Confira no Slack">
+    Quando o status ficar **No ar**, veja a linha `App do Slack no ar` em **Logs** › **Aplicação**. No Slack, convide o app para um canal (`/invite @meu-app`) e mande `ping`.
+  </Step>
+</Steps>
+
+<Note>
+  Vai publicar o app no **Slack Marketplace**? Lá só entram apps que recebem os eventos por HTTP. Suba o app como [site](/hosting/sites-and-apis), a partir do Block, e use `https://nome.cubehost.dev/slack/events` como **Request URL**. O signing secret vai nas variáveis de ambiente.
+</Note>
+
+## Se o app não responder
+
+O motivo aparece em **Logs** › **Aplicação**. Os mais comuns:
+
+- **`invalid_auth` ou `not_authed`:** um dos tokens está errado ou trocado. O `xoxb-` vai em `SLACK_BOT_TOKEN`; o `xapp-`, em `SLACK_APP_TOKEN`.
+- **O app está no ar, mas não responde:** falta assinar o evento em **Event Subscriptions**, ou o app não foi convidado para o canal. Depois de mudar escopos, reinstale o app no workspace.
+- **`missing_scope`:** falta um escopo em **OAuth & Permissions**. Adicione e reinstale o app.
+
+Para os outros erros, veja [O projeto não inicia](/troubleshooting/app-wont-start).
+
+Quer ver os planos e o que cada um inclui? Conheça a [Hospedagem de bot Slack](https://cubehosting.com.br/hospedagem-bot-slack) da Cube.

@@ -1,0 +1,126 @@
+---
+title: "Como hospedar um bot de WhatsApp 24 horas"
+sidebarTitle: "Bot de WhatsApp"
+description: "Hospede seu bot de WhatsApp com o Baileys, em Node.js: envie o .zip, conecte o número pelo código de pareamento e deixe o bot online 24 horas."
+icon: "message-circle"
+---
+
+Seu bot de WhatsApp fica online 24 horas na Cube com o [Baileys](https://github.com/WhiskeySockets/Baileys), em Node.js. Ele conecta como um aparelho a mais do seu WhatsApp e roda como **bot**, sem endereço público, em qualquer plano.
+
+<Warning>
+  O Baileys **não é oficial**. O WhatsApp pode banir o número que usa automação fora da API oficial, ainda mais com mensagens em massa. Use um número só para o bot. Para atender clientes sem esse risco, use a [API oficial](#com-a-api-oficial-do-whatsapp).
+</Warning>
+
+<Note>
+  Bibliotecas que abrem um navegador, como `whatsapp-web.js`, `venom` e `wppconnect`, **não rodam** na Cube hoje: os projetos não têm navegador instalado. O Baileys conecta direto, sem navegador.
+</Note>
+
+**Você vai precisar de:** uma conta na Cube, um número de WhatsApp para o bot, o celular com esse número em mãos e a pasta com o código.
+
+<Steps>
+  <Step title="Prepare o código">
+    Um bot mínimo, que responde `pong` a quem manda `ping`. O número do bot vem da variável de ambiente `WHATSAPP_NUMBER`.
+
+    <CodeGroup>
+    ```js index.js
+    const {
+      default: makeWASocket,
+      DisconnectReason,
+      useMultiFileAuthState,
+    } = require('@whiskeysockets/baileys');
+
+    async function start() {
+      const { state, saveCreds } = await useMultiFileAuthState('sessao');
+      const sock = makeWASocket({ auth: state });
+      sock.ev.on('creds.update', saveCreds);
+
+      if (!sock.authState.creds.registered) {
+        const code = await sock.requestPairingCode(process.env.WHATSAPP_NUMBER);
+        console.log('Código de pareamento:', code);
+      }
+
+      sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
+        if (connection === 'open') console.log('Conectado');
+        if (connection === 'close') {
+          const code = lastDisconnect?.error?.output?.statusCode;
+          if (code !== DisconnectReason.loggedOut) start();
+        }
+      });
+
+      sock.ev.on('messages.upsert', async ({ messages }) => {
+        const msg = messages[0];
+        if (!msg.message || msg.key.fromMe) return;
+        const text = msg.message.conversation || msg.message.extendedTextMessage?.text;
+        if (text === 'ping') await sock.sendMessage(msg.key.remoteJid, { text: 'pong' });
+      });
+    }
+
+    start();
+    ```
+
+    ```json package.json
+    {
+      "name": "meu-bot",
+      "main": "index.js",
+      "dependencies": {
+        "@whiskeysockets/baileys": "^6.7.0"
+      }
+    }
+    ```
+    </CodeGroup>
+
+    A sessão fica na pasta `sessao`, dentro do projeto. Ela continua entre reinícios, e o bot não pede o código de novo.
+  </Step>
+  <Step title="Compacte em .zip">
+    Compacte o **conteúdo** da pasta, sem `node_modules`, a pasta `sessao` e o seu `.env`.
+
+    <CodeGroup>
+    ```bash macOS e Linux
+    cd meu-bot
+    zip -r meu-bot.zip . -x "node_modules/*" "sessao/*" ".git/*" ".env"
+    ```
+
+    ```powershell Windows (PowerShell)
+    cd meu-bot
+    Compress-Archive -Path index.js, package.json -DestinationPath meu-bot.zip
+    ```
+    </CodeGroup>
+  </Step>
+  <Step title="Envie pelo painel">
+    Em **Projetos**, clique em **Novo projeto** e arraste o `.zip`. Deixe a **Publicação na web** desligada.
+
+    Em **Variáveis de ambiente**, adicione `WHATSAPP_NUMBER` com o número do bot, só os dígitos, com o código do país e o DDD (`5511912345678`). Deixe **Iniciar assim que terminar** ligado e clique em **Enviar e instalar**.
+  </Step>
+  <Step title="Conecte o número">
+    Quando o status ficar **No ar**, abra **Logs** › **Aplicação** e copie o **Código de pareamento**.
+
+    No celular do bot, abra o WhatsApp, vá em **Aparelhos conectados** › **Conectar um aparelho** e toque em **Conectar com número de telefone**. Digite o código. Nos logs aparece `Conectado`: mande `ping` para o número e veja o `pong`.
+  </Step>
+</Steps>
+
+<Warning>
+  Um `.zip` novo **substitui a pasta do projeto** e leva a pasta `sessao` junto: aí o bot pede o código de novo. Nos planos pagos, atualize o código pelo [explorador de arquivos](/hosting/files), que troca só o que mudou e não apaga a sessão.
+</Warning>
+
+## Com a API oficial do WhatsApp
+
+A API oficial do WhatsApp Cloud, da Meta, não corre o risco de banimento do Baileys. Ela manda as mensagens para um **webhook**, então o projeto precisa ser um [site](/hosting/sites-and-apis), a partir do Block, em qualquer linguagem da Cube:
+
+1. Crie o app no [portal de desenvolvedores da Meta](https://developers.facebook.com) e adicione o produto WhatsApp.
+2. Suba o seu código como site, com a **Publicação na web** ligada. Ele recebe o endereço `https://nome.cubehost.dev`.
+3. No portal da Meta, use esse endereço (com o caminho que o seu código atende, como `/webhook`) como **URL de callback**.
+4. Guarde o token da Meta e o token de verificação nas **Variáveis de ambiente** do projeto.
+
+A Meta tem regras e cobranças próprias para a API: confira no portal dela.
+
+## Se o bot não conectar
+
+O motivo aparece em **Logs** › **Aplicação**. Os mais comuns:
+
+- **O código não aparece:** a variável `WHATSAPP_NUMBER` falta ou tem espaço, `+` ou traço. Use só os dígitos.
+- **O bot conecta e cai em seguida:** o aparelho foi desconectado no celular. Apague a pasta `sessao` pelo [explorador de arquivos](/hosting/files) e reinicie para pedir outro código.
+- **Erro com `puppeteer` ou `Chrome`:** o código usa uma biblioteca que abre navegador. Troque pelo Baileys.
+
+Para os outros erros, veja [O projeto não inicia](/troubleshooting/app-wont-start).
+
+Quer ver os planos e o que cada um inclui? Conheça a [Hospedagem de bot WhatsApp](https://cubehosting.com.br/hospedagem-bot-whatsapp) da Cube.

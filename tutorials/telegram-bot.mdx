@@ -1,0 +1,105 @@
+---
+title: "Como hospedar um bot do Telegram 24 horas"
+sidebarTitle: "Bot do Telegram"
+description: "Hospede seu bot do Telegram em Node.js ou Python: crie o token no BotFather, envie o .zip pelo painel e deixe o bot online 24 horas."
+icon: "send"
+---
+
+Seu bot do Telegram fica online 24 horas na Cube, com o seu computador desligado. Ele roda como **bot**, sem endereço público, e busca as mensagens por polling. Isso vale em qualquer plano, até no Free.
+
+**Você vai precisar de:** uma conta na Cube, o Telegram no celular ou no computador e a pasta com o código do bot.
+
+<Steps>
+  <Step title="Crie o bot no BotFather">
+    No Telegram, abra uma conversa com o [@BotFather](https://t.me/BotFather) e mande `/newbot`. Escolha o nome e o usuário do bot (ele termina em `bot`). O BotFather responde com o **token**: guarde, ele vai no painel, nunca no código.
+  </Step>
+  <Step title="Prepare o código">
+    Um bot mínimo, que responde ao `/start`. O token vem da variável de ambiente `TELEGRAM_BOT_TOKEN`.
+
+    <CodeGroup>
+    ```js index.js
+    const { Bot } = require('grammy');
+
+    const bot = new Bot(process.env.TELEGRAM_BOT_TOKEN);
+
+    bot.command('start', (ctx) => ctx.reply('Olá! Estou no ar.'));
+
+    bot.start({ onStart: (me) => console.log(`Logado como @${me.username}`) });
+    ```
+
+    ```json package.json
+    {
+      "name": "meu-bot",
+      "main": "index.js",
+      "dependencies": {
+        "grammy": "^1.30.0"
+      }
+    }
+    ```
+
+    ```python main.py
+    import os
+
+    from telegram import Update
+    from telegram.ext import Application, CommandHandler, ContextTypes
+
+
+    async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+        await update.message.reply_text("Olá! Estou no ar.")
+
+
+    app = Application.builder().token(os.environ["TELEGRAM_BOT_TOKEN"]).build()
+    app.add_handler(CommandHandler("start", start))
+    app.run_polling()
+    ```
+
+    ```text requirements.txt
+    python-telegram-bot>=21,<23
+    ```
+    </CodeGroup>
+
+    O `bot.start()` do grammY e o `run_polling()` do python-telegram-bot buscam as mensagens por polling. O Telegraf (`bot.launch()`) e o aiogram também funcionam do mesmo jeito.
+  </Step>
+  <Step title="Compacte em .zip">
+    Compacte o **conteúdo** da pasta, sem `node_modules`, `venv` e o seu `.env`. A Cube instala as dependências do `package.json` ou do `requirements.txt`.
+
+    <CodeGroup>
+    ```bash macOS e Linux
+    cd meu-bot
+    zip -r meu-bot.zip . -x "node_modules/*" "venv/*" ".git/*" ".env"
+    ```
+
+    ```powershell Windows (PowerShell)
+    cd meu-bot
+    Compress-Archive -Path index.js, package.json -DestinationPath meu-bot.zip
+    ```
+    </CodeGroup>
+
+    No Windows, o comando leva só o que está na lista: num bot em Python, troque por `main.py, requirements.txt`. O `.zip` pode ter até **5 MB** no Free e **10 MB** nos planos pagos.
+  </Step>
+  <Step title="Envie pelo painel">
+    Em **Projetos**, clique em **Novo projeto** e arraste o `.zip`. Na tela **Configure o projeto**, deixe a **Publicação na web** desligada: o bot roda sem endereço.
+
+    Em **Variáveis de ambiente**, clique em **Adicionar variável**, escreva `TELEGRAM_BOT_TOKEN` no nome e cole o token do BotFather no valor. O nome é o que o seu código lê. Deixe **Iniciar assim que terminar** ligado e clique em **Enviar e instalar**.
+  </Step>
+  <Step title="Confira os logs">
+    Quando o status ficar **No ar**, abra **Logs** › **Aplicação** e procure a linha `Logado como @seu_bot`. Mande `/start` para o bot no Telegram: ele responde na hora.
+  </Step>
+</Steps>
+
+<Note>
+  Prefere **webhook**? Aí o Telegram manda as mensagens para um endereço com HTTPS, e o projeto precisa ser um [site](/hosting/sites-and-apis), a partir do Block. O site recebe `https://nome.cubehost.dev`, que vai no `setWebhook`.
+</Note>
+
+## Se o bot não responder
+
+O motivo aparece em **Logs** › **Aplicação**. Os mais comuns:
+
+- **`409 Conflict: terminated by other getUpdates request`:** outra cópia do bot está rodando com o mesmo token, como a do seu computador. Desligue a outra cópia e reinicie o projeto.
+- **`409 Conflict: can't use getUpdates method while webhook is active`:** um webhook ficou ligado. Chame o `deleteWebhook` uma vez e reinicie.
+- **`401 Unauthorized`:** o token está errado ou foi trocado no BotFather. Confira a variável em **Configurações** › **Variáveis de ambiente**.
+- **O bot não vê as mensagens do grupo:** o Group Privacy, ligado por padrão, só entrega comandos e menções. Desligue em `/setprivacy` no BotFather e adicione o bot ao grupo de novo.
+
+Para os outros erros, veja [O projeto não inicia](/troubleshooting/app-wont-start).
+
+Quer ver os planos e o que cada um inclui? Conheça a [Hospedagem de bot Telegram](https://cubehosting.com.br/hospedagem-bot-telegram) da Cube.

@@ -1,0 +1,129 @@
+---
+title: "Como hospedar um bot do X (Twitter) 24 horas"
+sidebarTitle: "Bot do X (Twitter)"
+description: "Hospede seu bot do X (antigo Twitter) em Node.js ou Python: guarde as chaves da API no painel, envie o .zip e deixe o bot postando 24 horas."
+icon: "at-sign"
+---
+
+Seu bot do X fica online 24 horas na Cube, postando e respondendo pela API do X. Ele roda como **bot**, sem endereço público, em qualquer plano, até no Free.
+
+<Note>
+  A API do X cobra pela maior parte do uso, e cada nível de acesso tem a sua cota de posts e de leituras. Confira o seu no [portal de desenvolvedores do X](https://developer.x.com) antes de escrever o bot. A Cube cobra só a hospedagem.
+</Note>
+
+**Você vai precisar de:** uma conta na Cube, uma conta de desenvolvedor no X e a pasta com o código.
+
+<Steps>
+  <Step title="Pegue as chaves no X">
+    No portal de desenvolvedores do X, crie o app. Em **User authentication settings**, escolha a permissão **Read and write**. Depois, em **Keys and tokens**, gere:
+
+    - a **API Key** e a **API Key Secret**;
+    - o **Access Token** e o **Access Token Secret**, da conta que vai postar.
+
+    Gere o Access Token **depois** de mudar a permissão: o token antigo continua só com leitura.
+  </Step>
+  <Step title="Prepare o código">
+    Um bot mínimo, que posta a cada 6 horas. As quatro chaves vêm das variáveis de ambiente.
+
+    <CodeGroup>
+    ```js index.js
+    const { TwitterApi } = require('twitter-api-v2');
+
+    const client = new TwitterApi({
+      appKey: process.env.X_API_KEY,
+      appSecret: process.env.X_API_SECRET,
+      accessToken: process.env.X_ACCESS_TOKEN,
+      accessSecret: process.env.X_ACCESS_TOKEN_SECRET,
+    });
+
+    async function post() {
+      const hora = new Date().toISOString().slice(11, 16);
+      await client.v2.tweet(`Estou no ar. Agora são ${hora} (UTC).`);
+      console.log('Post enviado');
+    }
+
+    post();
+    setInterval(post, 6 * 60 * 60 * 1000);
+    ```
+
+    ```json package.json
+    {
+      "name": "meu-bot",
+      "main": "index.js",
+      "dependencies": {
+        "twitter-api-v2": "^1.18.0"
+      }
+    }
+    ```
+
+    ```python main.py
+    import os
+    import time
+    from datetime import datetime, timezone
+
+    import tweepy
+
+    client = tweepy.Client(
+        consumer_key=os.environ["X_API_KEY"],
+        consumer_secret=os.environ["X_API_SECRET"],
+        access_token=os.environ["X_ACCESS_TOKEN"],
+        access_token_secret=os.environ["X_ACCESS_TOKEN_SECRET"],
+        wait_on_rate_limit=True,
+    )
+
+    while True:
+        hora = datetime.now(timezone.utc).strftime("%H:%M")
+        client.create_tweet(text=f"Estou no ar. Agora são {hora} (UTC).")
+        print("Post enviado", flush=True)
+        time.sleep(6 * 60 * 60)
+    ```
+
+    ```text requirements.txt
+    tweepy>=4.14,<5
+    ```
+    </CodeGroup>
+
+    O bot fica rodando entre um post e outro. Um script que posta uma vez e termina não fica no ar. O texto muda a cada post porque o X recusa um post igual ao anterior.
+  </Step>
+  <Step title="Compacte em .zip">
+    Compacte o **conteúdo** da pasta, sem `node_modules`, `venv` e o seu `.env`.
+
+    <CodeGroup>
+    ```bash macOS e Linux
+    cd meu-bot
+    zip -r meu-bot.zip . -x "node_modules/*" "venv/*" ".git/*" ".env"
+    ```
+
+    ```powershell Windows (PowerShell)
+    cd meu-bot
+    Compress-Archive -Path index.js, package.json -DestinationPath meu-bot.zip
+    ```
+    </CodeGroup>
+
+    No Windows, o comando leva só o que está na lista: num bot em Python, troque por `main.py, requirements.txt`.
+  </Step>
+  <Step title="Envie pelo painel">
+    Em **Projetos**, clique em **Novo projeto** e arraste o `.zip`. Deixe a **Publicação na web** desligada.
+
+    Em **Variáveis de ambiente**, adicione `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN` e `X_ACCESS_TOKEN_SECRET`, com as chaves do portal. Deixe **Iniciar assim que terminar** ligado e clique em **Enviar e instalar**.
+  </Step>
+  <Step title="Confira os logs">
+    Quando o status ficar **No ar**, veja a linha `Post enviado` em **Logs** › **Aplicação** e o post no perfil do bot.
+  </Step>
+</Steps>
+
+<Tip>
+  Marque o perfil como automatizado: nas configurações da conta do bot no X, na parte de automação, indique a conta que gerencia o bot.
+</Tip>
+
+## Se o bot não postar
+
+O motivo aparece em **Logs** › **Aplicação**. Os mais comuns:
+
+- **`403 Forbidden`:** o app está só com leitura, ou o seu nível de acesso não cobre o que o bot pediu. Mude para **Read and write** e gere o Access Token de novo.
+- **`401 Unauthorized`:** uma das quatro chaves está errada ou trocada. Confira as variáveis em **Configurações** › **Variáveis de ambiente**.
+- **`429 Too Many Requests`:** o bot passou do limite da API naquela janela. Espere a cota voltar: no Tweepy, o `wait_on_rate_limit=True` faz isso sozinho.
+
+Para os outros erros, veja [O projeto não inicia](/troubleshooting/app-wont-start).
+
+Quer ver os planos e o que cada um inclui? Conheça a [Hospedagem de bot do X](https://cubehosting.com.br/hospedagem-bot-x) da Cube.
