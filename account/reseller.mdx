@@ -1,0 +1,69 @@
+---
+title: "Revenda"
+description: "Revenda a hospedagem da Cube aos seus clientes, com a sua marca: crie os projetos deles pela API, marque cada um com a etiqueta do cliente e cobre do seu jeito."
+icon: "store"
+---
+
+Qualquer conta com **plano pago** pode revender a hospedagem da Cube aos próprios clientes, com a sua marca. Não precisa de aprovação nem de contrato.
+
+<Info>
+  O plano **Free não pode ser revendido** ([Política de Uso Aceitável](https://app.cubehosting.com.br/acceptable-use)).
+</Info>
+
+## Como funciona
+
+1. Assine um plano pago. A memória do plano é dividida entre os projetos de todos os seus clientes.
+2. Crie uma [chave de API](/api-keys) com as permissões de que o seu sistema precisa.
+3. Crie os projetos de cada cliente pela API, pela [CLI](/cli) ou pelo SDK ([JavaScript](/sdk/javascript), [Python](/sdk/python)), com a **etiqueta do cliente**.
+4. Cobre o seu cliente do seu jeito. A Cube cobra só o seu plano, pelo preço de tabela.
+
+## A etiqueta do cliente
+
+A etiqueta (`clientRef`) diz de qual cliente seu é cada projeto. Ela tem de 1 a 64 letras, números ou `. _ : -`, como `cliente-42`. A Cube não lê nem confere.
+
+Ao criar o projeto, mande o campo `clientRef` junto do `.zip`:
+
+```bash
+curl https://app.cubehosting.com.br/api/projects \
+  -H "Authorization: Bearer $CUBE_API_KEY" \
+  -F file=@bot.zip \
+  -F clientRef=cliente-42
+```
+
+Para pôr, trocar ou tirar a etiqueta de um projeto que já existe, use [Mudar as configurações](/api-reference/projects/update) (`null` tira):
+
+```bash
+curl -X PATCH https://app.cubehosting.com.br/api/projects/$PROJECT_ID \
+  -H "Authorization: Bearer $CUBE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"clientRef": "cliente-42"}'
+```
+
+Para ver só os projetos de um cliente, filtre a [lista](/api-reference/projects/list):
+
+```bash
+curl "https://app.cubehosting.com.br/api/projects?clientRef=cliente-42" \
+  -H "Authorization: Bearer $CUBE_API_KEY"
+```
+
+Cada projeto traz a memória e o uso. Some os do cliente para saber quanto cobrar.
+
+Numa [equipe](/account/teams), todo papel vê a etiqueta; só quem muda as configurações do projeto muda a etiqueta.
+
+## O domínio do seu cliente
+
+Ligue o domínio do cliente ao projeto dele como qualquer [domínio próprio](/hosting/domains), com SSL grátis. Os domínios dos seus clientes contam no limite de domínios do seu plano. Precisou de mais, mude de plano.
+
+## Quem atende quem
+
+- **Você atende o seu cliente.** A Cube atende você, no Discord e por e-mail.
+- Os avisos de queda, de cobrança e da equipe da Cube chegam para você.
+- Você responde pelo que os seus clientes hospedam: os [Termos](https://app.cubehosting.com.br/terms) e a Política de Uso Aceitável valem para tudo o que roda na sua conta.
+
+## Se um cliente seu quebrar as regras
+
+A equipe da Cube **para só o projeto daquele cliente** e manda o motivo para você por e-mail e na central de Avisos. Os seus outros clientes seguem no ar.
+
+Enquanto a parada durar, o projeto não inicia nem reinicia: a API responde [`project_stopped_by_staff`](/errors#param-project-stopped-by-staff) com o motivo. Você ainda pode trocar o código, mudar as configurações ou excluir o projeto. Só a equipe libera; depois, você inicia de novo.
+
+Se o problema se repetir, a conta inteira pode ser suspensa.

@@ -246,6 +246,12 @@ Mais em [Envie o código-fonte, não o compilado](/hosting/source-code).
   **O que fazer:** Confira os logs da instalação, corrija e envie o código de novo. Veja [A instalação não terminou](/troubleshooting/app-wont-start#a-instalação-não-terminou).
 </ResponseField>
 
+<ResponseField name="project_stopped_by_staff" type="HTTP 409">
+  A equipe da Cube parou este projeto por quebrar os [Termos](https://app.cubehosting.com.br/terms) ou a [Política de Uso Aceitável](https://app.cubehosting.com.br/acceptable-use). A mensagem traz o motivo, o mesmo do e-mail. Vale ao iniciar, reiniciar e voltar uma versão com `shouldStart`; os outros projetos da conta seguem no ar.
+
+  **O que fazer:** Fale com o suporte no Discord da Cube. Só a equipe libera o projeto; depois, você inicia de novo.
+</ResponseField>
+
 <ResponseField name="missing_variables" type="HTTP 409">
   O projeto veio de um [template](/hosting/templates) e ainda não tem uma variável obrigatória dele, como o `DISCORD_TOKEN`. Traz `missingVariables` com os nomes. Vale ao iniciar, reiniciar e voltar uma versão com `shouldStart`; parar continua liberado.
 

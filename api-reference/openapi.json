@@ -68,9 +68,21 @@
       "get": {
         "operationId": "listProjects",
         "summary": "Listar projetos",
-        "description": "Todos os projetos da conta, do mais novo para o mais antigo, sem paginação. O `usage` vem preenchido só nos projetos `running`.\n\n**Permissão da chave:** `projects:read` (Projetos · ver). Veja [Chaves de API](/api-keys).",
+        "description": "Todos os projetos da conta, do mais novo para o mais antigo, sem paginação. O `usage` vem preenchido só nos projetos `running`. Com `clientRef`, só os projetos daquele cliente ([revenda](/account/reseller)).\n\n**Permissão da chave:** `projects:read` (Projetos · ver). Veja [Chaves de API](/api-keys).",
         "tags": [
           "Projetos"
+        ],
+        "parameters": [
+          {
+            "name": "clientRef",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,64}$"
+            },
+            "description": "Só os projetos com esta etiqueta do cliente, como `cliente-42`. Fora do formato, `400 invalid_request` com `field: \"clientRef\"`."
+          }
         ],
         "x-codeSamples": [
           {
@@ -149,6 +161,8 @@
                       "startedAt": "2026-09-26T18:01:05.000Z",
                       "templateId": null,
                       "restoredFromBackupId": null,
+                      "clientRef": null,
+                      "stoppedByStaff": null,
                       "createdAt": "2026-09-26T18:00:00.000Z",
                       "updatedAt": "2026-09-26T18:01:10.000Z"
                     },
@@ -184,6 +198,8 @@
                       "startedAt": "2026-09-26T18:01:05.000Z",
                       "templateId": null,
                       "restoredFromBackupId": null,
+                      "clientRef": null,
+                      "stoppedByStaff": null,
                       "createdAt": "2026-09-26T18:00:00.000Z",
                       "updatedAt": "2026-09-26T18:01:10.000Z"
                     }
@@ -315,6 +331,11 @@
                     ],
                     "default": "false",
                     "description": "`true` inicia o projeto assim que a instalação terminar."
+                  },
+                  "clientRef": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9._:-]{1,64}$",
+                    "description": "A etiqueta do cliente, para quem [revende](/account/reseller) a hospedagem, como `cliente-42`: de 1 a 64 letras, números ou `. _ : -`. Fora do formato, `400 invalid_request` com `field: \"clientRef\"` e nada é criado."
                   },
                   "name": {
                     "type": "string",
@@ -490,6 +511,8 @@
                     "startedAt": null,
                     "templateId": "discord-js-bot",
                     "restoredFromBackupId": null,
+                    "clientRef": null,
+                    "stoppedByStaff": null,
                     "createdAt": "2026-09-26T18:00:00.000Z",
                     "updatedAt": "2026-09-26T18:01:10.000Z"
                   },
@@ -1004,6 +1027,8 @@
                     "startedAt": "2026-09-26T18:01:05.000Z",
                     "templateId": null,
                     "restoredFromBackupId": null,
+                    "clientRef": null,
+                    "stoppedByStaff": null,
                     "createdAt": "2026-09-26T18:00:00.000Z",
                     "updatedAt": "2026-09-26T18:01:10.000Z"
                   }
@@ -1112,7 +1137,7 @@
       "patch": {
         "operationId": "updateProject",
         "summary": "Mudar as configurações",
-        "description": "Muda qualquer parte das Configurações do projeto: `name`, `description`, `type`, `language`, `entry`, `command`, `installCommand`, `version`, `root`, `memoryMb`, `subdomain`, `port` e `systemPackages`, com as mesmas regras do [`cube.json`](/cube-json) e do plano. Nome e descrição valem na hora; o resto, no próximo início (`isRestartRequired`).\n\n**Permissão da chave:** `projects:settings` (Projetos · configurar). Veja [Chaves de API](/api-keys).",
+        "description": "Muda qualquer parte das Configurações do projeto: `name`, `description`, `type`, `language`, `entry`, `command`, `installCommand`, `version`, `root`, `memoryMb`, `subdomain`, `port`, `systemPackages` e a etiqueta do cliente `clientRef` ([revenda](/account/reseller); `null` tira), com as mesmas regras do [`cube.json`](/cube-json) e do plano. Nome e descrição valem na hora; o resto, no próximo início (`isRestartRequired`).\n\n**Permissão da chave:** `projects:settings` (Projetos · configurar). Veja [Chaves de API](/api-keys).",
         "tags": [
           "Projetos"
         ],
@@ -1200,6 +1225,13 @@
                         "zip"
                       ]
                     }
+                  },
+                  "clientRef": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[A-Za-z0-9._:-]{1,64}$"
                   }
                 }
               },
@@ -1280,6 +1312,8 @@
                     "startedAt": "2026-09-26T18:01:05.000Z",
                     "templateId": null,
                     "restoredFromBackupId": null,
+                    "clientRef": null,
+                    "stoppedByStaff": null,
                     "createdAt": "2026-09-26T18:00:00.000Z",
                     "updatedAt": "2026-09-26T18:01:10.000Z"
                   },
@@ -1301,7 +1335,7 @@
                     "value": {
                       "status": "error",
                       "code": "invalid_request",
-                      "message": "Envie o que quer mudar: nome, descrição, publicação na web (tipo), linguagem, arquivo principal, comando de início, comando de instalação, versão, pasta servida, memória, subdomínio, porta ou pacotes do sistema."
+                      "message": "Envie o que quer mudar: nome, descrição, publicação na web (tipo), linguagem, arquivo principal, comando de início, comando de instalação, versão, pasta servida, memória, subdomínio, porta, pacotes do sistema ou a etiqueta do cliente (clientRef)."
                     }
                   }
                 }
@@ -1758,6 +1792,8 @@
                     "startedAt": null,
                     "templateId": null,
                     "restoredFromBackupId": null,
+                    "clientRef": null,
+                    "stoppedByStaff": null,
                     "createdAt": "2026-09-26T18:00:00.000Z",
                     "updatedAt": "2026-09-26T18:01:10.000Z"
                   },
@@ -2088,6 +2124,8 @@
                     "startedAt": "2026-09-26T18:01:05.000Z",
                     "templateId": null,
                     "restoredFromBackupId": null,
+                    "clientRef": null,
+                    "stoppedByStaff": null,
                     "createdAt": "2026-09-26T18:00:00.000Z",
                     "updatedAt": "2026-09-26T18:01:10.000Z"
                   }
@@ -2199,6 +2237,8 @@
                     "startedAt": null,
                     "templateId": null,
                     "restoredFromBackupId": null,
+                    "clientRef": null,
+                    "stoppedByStaff": null,
                     "createdAt": "2026-09-26T18:00:00.000Z",
                     "updatedAt": "2026-09-26T18:01:10.000Z"
                   },
@@ -2240,6 +2280,14 @@
                       "missingVariables": [
                         "DISCORD_TOKEN"
                       ]
+                    }
+                  },
+                  "project_stopped_by_staff": {
+                    "summary": "project_stopped_by_staff",
+                    "value": {
+                      "status": "error",
+                      "code": "project_stopped_by_staff",
+                      "message": "A equipe da Cube parou este projeto. Motivo: Página de phishing do cliente. Para resolver, fale com o suporte no Discord da Cube."
                     }
                   },
                   "account_suspended": {
@@ -2444,6 +2492,8 @@
                     "startedAt": null,
                     "templateId": null,
                     "restoredFromBackupId": null,
+                    "clientRef": null,
+                    "stoppedByStaff": null,
                     "createdAt": "2026-09-26T18:00:00.000Z",
                     "updatedAt": "2026-09-26T18:01:10.000Z"
                   }
@@ -2669,6 +2719,8 @@
                     "startedAt": "2026-09-26T18:01:05.000Z",
                     "templateId": null,
                     "restoredFromBackupId": null,
+                    "clientRef": null,
+                    "stoppedByStaff": null,
                     "createdAt": "2026-09-26T18:00:00.000Z",
                     "updatedAt": "2026-09-26T18:01:10.000Z"
                   }
@@ -2780,6 +2832,8 @@
                     "startedAt": null,
                     "templateId": null,
                     "restoredFromBackupId": null,
+                    "clientRef": null,
+                    "stoppedByStaff": null,
                     "createdAt": "2026-09-26T18:00:00.000Z",
                     "updatedAt": "2026-09-26T18:01:10.000Z"
                   },
@@ -2821,6 +2875,14 @@
                       "missingVariables": [
                         "DISCORD_TOKEN"
                       ]
+                    }
+                  },
+                  "project_stopped_by_staff": {
+                    "summary": "project_stopped_by_staff",
+                    "value": {
+                      "status": "error",
+                      "code": "project_stopped_by_staff",
+                      "message": "A equipe da Cube parou este projeto. Motivo: Página de phishing do cliente. Para resolver, fale com o suporte no Discord da Cube."
                     }
                   },
                   "account_suspended": {
@@ -8852,6 +8914,8 @@
                     "startedAt": null,
                     "templateId": null,
                     "restoredFromBackupId": "7c1d9e2f-3a4b-4c5d-8e6f-0a1b2c3d4e5f",
+                    "clientRef": null,
+                    "stoppedByStaff": null,
                     "createdAt": "2026-09-26T18:00:00.000Z",
                     "updatedAt": "2026-09-26T18:01:10.000Z"
                   }
@@ -10217,6 +10281,8 @@
                     "startedAt": null,
                     "templateId": null,
                     "restoredFromBackupId": null,
+                    "clientRef": null,
+                    "stoppedByStaff": null,
                     "createdAt": "2026-09-26T18:00:00.000Z",
                     "updatedAt": "2026-09-26T18:01:10.000Z"
                   },
@@ -10368,6 +10434,14 @@
                       "missingVariables": [
                         "DISCORD_TOKEN"
                       ]
+                    }
+                  },
+                  "project_stopped_by_staff": {
+                    "summary": "project_stopped_by_staff",
+                    "value": {
+                      "status": "error",
+                      "code": "project_stopped_by_staff",
+                      "message": "A equipe da Cube parou este projeto. Motivo: Página de phishing do cliente. Para resolver, fale com o suporte no Discord da Cube."
                     }
                   },
                   "account_suspended": {
@@ -19109,6 +19183,8 @@
                     "startedAt": null,
                     "templateId": null,
                     "restoredFromBackupId": null,
+                    "clientRef": null,
+                    "stoppedByStaff": null,
                     "createdAt": "2026-09-26T18:00:00.000Z",
                     "updatedAt": "2026-09-26T18:01:10.000Z"
                   },
@@ -19362,6 +19438,8 @@
                     "startedAt": null,
                     "templateId": null,
                     "restoredFromBackupId": null,
+                    "clientRef": null,
+                    "stoppedByStaff": null,
                     "createdAt": "2026-09-26T18:00:00.000Z",
                     "updatedAt": "2026-09-26T18:01:10.000Z"
                   },
@@ -19677,6 +19755,8 @@
           "startedAt",
           "templateId",
           "restoredFromBackupId",
+          "clientRef",
+          "stoppedByStaff",
           "createdAt",
           "updatedAt"
         ],
@@ -19878,6 +19958,34 @@
             ],
             "format": "uuid",
             "description": "O backup de onde o projeto nasceu pelo [Restaurar como novo](/api-reference/backups/restore-as-new). `null` nos outros."
+          },
+          "clientRef": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Za-z0-9._:-]{1,64}$",
+            "description": "A etiqueta do cliente, para quem [revende](/account/reseller) a hospedagem: de qual cliente seu é este projeto, como `cliente-42`. `null` sem etiqueta. A Cube não lê nem confere."
+          },
+          "stoppedByStaff": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "reason"
+                ],
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "description": "O motivo, o mesmo do e-mail."
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Preenchido quando a equipe da Cube parou este projeto por quebrar as regras: ele não sobe até a equipe liberar ([`project_stopped_by_staff`](/errors#param-project-stopped-by-staff)). `null` nos outros."
           },
           "createdAt": {
             "type": "string",

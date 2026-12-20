@@ -70,6 +70,8 @@ PROJECT_EXAMPLE = {
     "startedAt": "2026-09-26T18:01:05.000Z",
     "templateId": None,
     "restoredFromBackupId": None,
+    "clientRef": None,
+    "stoppedByStaff": None,
     "createdAt": "2026-09-26T18:00:00.000Z",
     "updatedAt": "2026-09-26T18:01:10.000Z",
 }
@@ -109,6 +111,9 @@ E_SUSP = ("account_suspended", err("account_suspended", "Sua conta está suspens
 E_BETA = ("beta_ending", err("beta_ending", "Seu beta terminou e a conta está voltando ao plano Free. Espere alguns minutos e tente de novo."))
 # A Conta no Free perdeu a vaga do /free pela meta da semana (cube-hosting#21): nada sobe no Free.
 E_FREE_LOST = ("free_slot_lost", err("free_slot_lost", "Sua vaga do Free acabou porque a meta de mensagens da semana no Discord não foi batida, então os projetos ficam parados. Os arquivos continuam guardados: assine um plano em Plano e cobrança para ligar de novo."))
+# A equipe parou este projeto só, com o motivo (cube-hosting#155): não sobe até a equipe liberar.
+E_STOPPED_BY_STAFF = ("project_stopped_by_staff", err("project_stopped_by_staff", "A equipe da Cube parou este projeto. Motivo: Página de phishing do cliente. Para resolver, fale com o suporte no Discord da Cube."))
+CLIENT_REF_PATTERN = "^[A-Za-z0-9._:-]{1,64}$"
 E_SUSP_MANUAL = ("account_suspended_manually", err("account_suspended_manually", "Sua conta foi suspensa pela equipe da Cube: Página de phishing em loja.cubehost.dev. Os projetos ficam parados e nada sobe até a suspensão sair. Fale com o suporte no Discord para resolver."))
 E_503 = ("server_unavailable", err("server_unavailable", "O servidor dos projetos não respondeu. Tente de novo em instantes."))
 
@@ -150,8 +155,9 @@ paths["/projects"] = {
     "get": {
         "operationId": "listProjects",
         "summary": "Listar projetos",
-        "description": "Todos os projetos da conta, do mais novo para o mais antigo, sem paginação. O `usage` vem preenchido só nos projetos `running`.",
+        "description": "Todos os projetos da conta, do mais novo para o mais antigo, sem paginação. O `usage` vem preenchido só nos projetos `running`. Com `clientRef`, só os projetos daquele cliente ([revenda](/account/reseller)).",
         "tags": ["Projetos"],
+        "parameters": [{"name": "clientRef", "in": "query", "required": False, "schema": {"type": "string", "pattern": CLIENT_REF_PATTERN}, "description": "Só os projetos com esta etiqueta do cliente, como `cliente-42`. Fora do formato, `400 invalid_request` com `field: \"clientRef\"`."}],
         "x-codeSamples": samples(
             f"curl {BASE}/projects \\\n  {KEY_H}",
             "const res = await fetch(`${API}/projects`, { headers });\n"
@@ -217,6 +223,7 @@ paths["/projects"] = {
                         "template": {"type": "string", "enum": TEMPLATE_IDS, "description": "Um [template](/hosting/templates) da Cube no lugar do `file` (a lista em [Listar templates](/api-reference/templates/list)). Com os dois, nada é criado."},
                         "variables": {"type": "string", "description": "Variáveis de ambiente gravadas antes da primeira subida, em JSON: `[{\"name\": \"DISCORD_TOKEN\", \"value\": \"...\"}]`. Até 50, com as regras de [Definir variáveis](/api-reference/projects/set-variables)."},
                         "start": {"type": "string", "enum": ["true", "false"], "default": "false", "description": "`true` inicia o projeto assim que a instalação terminar."},
+                        "clientRef": {"type": "string", "pattern": CLIENT_REF_PATTERN, "description": "A etiqueta do cliente, para quem [revende](/account/reseller) a hospedagem, como `cliente-42`: de 1 a 64 letras, números ou `. _ : -`. Fora do formato, `400 invalid_request` com `field: \"clientRef\"` e nada é criado."},
                         "name": {"type": "string", "minLength": 1, "maxLength": 40, "description": "Nome do projeto. Vale se o `cube.json` não tiver `name`; sem nenhum, vira o nome do arquivo."},
                         "type": {"type": "string", "enum": ["bot", "site"], "description": "Mesmo significado da chave do `cube.json`."},
                         "language": {"type": "string", "enum": ["node", "python", "java", "go", "php", "ruby", "dotnet", "elixir", "rust", "static"], "description": "Com `language` e `command` (ou `language` e `entry`; ou só `language` no `static`, o [site só de HTML](/hosting/static-site), no `go`, no `rust`, no `elixir` e no `php`), o formulário vale e o `cube.json` é ignorado."},
@@ -446,6 +453,7 @@ for action, (op, summary, desc, st) in ACTIONS.items():
             E_BUSY,
             ("install_pending", err("install_pending", "A instalação das dependências deste projeto não terminou. Envie o projeto de novo para instalar.")),
             E_MISSING_VARS,
+            E_STOPPED_BY_STAFF,
             E_SUSP, E_BETA, E_FREE_LOST, E_SUSP_MANUAL,
         ])
         responses["403"] = resp("A chave é só de leitura, ou o plano não inclui sites.", [
@@ -2391,7 +2399,7 @@ paths["/projects/{id}/deployments/{deploymentId}/rollback"] = {
             "403": resp("A chave é só de leitura, ou (com `shouldStart`) o plano não inclui sites.", [E_PERM, ("site_not_allowed", err("site_not_allowed", "O plano Free não inclui sites. Mude para um plano pago para colocar este site no ar."))]),
             "404": R404_DEPLOYMENT,
             "413": resp("A versão de um `.zip` foi guardada num plano maior e passa do limite do `.zip` do plano de agora (a `file_editor` não tem esse limite). Nada mudou.", [("invalid_zip", err("invalid_zip", "Esta versão passa do limite de 5 MB do .zip no plano Free. Baixe a versão, tire o que o projeto não usa e envie o .zip de novo.", limitMb=5))]),
-            "409": resp("A versão não está mais guardada, o projeto está instalando ou com outra ação, falta (com `shouldStart`) uma variável obrigatória do template, ou a conta está suspensa. Nada mudou.", [E_DP_GONE, E_BUSY, E_MISSING_VARS, E_SUSP, E_BETA, E_FREE_LOST, E_SUSP_MANUAL]),
+            "409": resp("A versão não está mais guardada, o projeto está instalando ou com outra ação, falta (com `shouldStart`) uma variável obrigatória do template, ou a conta está suspensa. Nada mudou.", [E_DP_GONE, E_BUSY, E_MISSING_VARS, E_STOPPED_BY_STAFF, E_SUSP, E_BETA, E_FREE_LOST, E_SUSP_MANUAL]),
             "422": resp("O `.zip` foi recusado na troca, a versão do Aplicar mudanças não abriu, ou (com `shouldStart`) o projeto não cabe no plano ligado. Os arquivos e o projeto ficaram como estavam.", [
                 ("unsafe_zip", err("unsafe_zip", "Descompactado, o projeto passa do limite de 500 MB. Tire os arquivos grandes que o bot não usa e envie de novo.", reason="size")),
                 ("invalid_backup", err("invalid_backup", "Esta versão não pôde ser aberta, e os arquivos e o projeto ficaram como estavam. Tente outra versão.")),
@@ -3504,7 +3512,7 @@ components = {
         "Project": {
             "type": "object",
             "description": "Um projeto: um bot ou um site.",
-            "required": ["id", "name", "description", "type", "language", "version", "entry", "command", "build", "installCommand", "root", "systemPackages", "memoryMb", "port", "subdomain", "url", "internalHost", "status", "error", "hasAutoRestart", "consecutiveCrashes", "lastExit", "usage", "startedAt", "templateId", "restoredFromBackupId", "createdAt", "updatedAt"],
+            "required": ["id", "name", "description", "type", "language", "version", "entry", "command", "build", "installCommand", "root", "systemPackages", "memoryMb", "port", "subdomain", "url", "internalHost", "status", "error", "hasAutoRestart", "consecutiveCrashes", "lastExit", "usage", "startedAt", "templateId", "restoredFromBackupId", "clientRef", "stoppedByStaff", "createdAt", "updatedAt"],
             "properties": {
                 "id": {"type": "string", "description": "ID do projeto, 26 caracteres."},
                 "name": {"type": "string", "maxLength": 40, "description": "Nome do projeto."},
@@ -3532,6 +3540,8 @@ components = {
                 "startedAt": nullable("string", format="date-time", description="Quando o processo subiu (o \"tempo no ar\" do painel). Só com `running`."),
                 "templateId": nullable("string", description="O [template](/hosting/templates) de onde o projeto nasceu, como `discord-js-bot`. `null` num `.zip` ou pelo GitHub, e volta a `null` quando o código é trocado por outro `.zip` ou pelo GitHub. Enquanto está preenchido, o projeto só inicia com as variáveis obrigatórias do template (`missing_variables`)."),
                 "restoredFromBackupId": nullable("string", format="uuid", description="O backup de onde o projeto nasceu pelo [Restaurar como novo](/api-reference/backups/restore-as-new). `null` nos outros."),
+                "clientRef": nullable("string", pattern=CLIENT_REF_PATTERN, description="A etiqueta do cliente, para quem [revende](/account/reseller) a hospedagem: de qual cliente seu é este projeto, como `cliente-42`. `null` sem etiqueta. A Cube não lê nem confere."),
+                "stoppedByStaff": {"oneOf": [{"type": "object", "required": ["reason"], "properties": {"reason": {"type": "string", "description": "O motivo, o mesmo do e-mail."}}}, {"type": "null"}], "description": "Preenchido quando a equipe da Cube parou este projeto por quebrar as regras: ele não sobe até a equipe liberar ([`project_stopped_by_staff`](/errors#param-project-stopped-by-staff)). `null` nos outros."},
                 "createdAt": {"type": "string", "format": "date-time"},
                 "updatedAt": {"type": "string", "format": "date-time"},
             },
@@ -4735,14 +4745,14 @@ for action, op, summary, desc in [
 paths["/projects/{id}"]["patch"] = {
     "operationId": "updateProject",
     "summary": "Mudar as configurações",
-    "description": "Muda qualquer parte das Configurações do projeto: `name`, `description`, `type`, `language`, `entry`, `command`, `installCommand`, `version`, `root`, `memoryMb`, `subdomain`, `port` e `systemPackages`, com as mesmas regras do [`cube.json`](/cube-json) e do plano. Nome e descrição valem na hora; o resto, no próximo início (`isRestartRequired`).",
+    "description": "Muda qualquer parte das Configurações do projeto: `name`, `description`, `type`, `language`, `entry`, `command`, `installCommand`, `version`, `root`, `memoryMb`, `subdomain`, `port`, `systemPackages` e a etiqueta do cliente `clientRef` ([revenda](/account/reseller); `null` tira), com as mesmas regras do [`cube.json`](/cube-json) e do plano. Nome e descrição valem na hora; o resto, no próximo início (`isRestartRequired`).",
     "tags": ["Projetos"],
     "parameters": [ID_PARAM],
-    "requestBody": {"required": True, "content": {"application/json": {"schema": {"type": "object", "minProperties": 1, "additionalProperties": False, "properties": {"name": {"type": "string", "maxLength": 40}, "description": {"type": "string", "maxLength": 200}, "type": {"type": "string", "enum": ["bot", "site"]}, "language": {"type": "string"}, "entry": {"type": "string"}, "command": {"type": "string"}, "installCommand": nullable("string"), "version": {"type": "string"}, "root": {"type": "string"}, "memoryMb": {"type": "integer"}, "subdomain": {"type": "string"}, "port": {"type": "integer"}, "systemPackages": {"type": "array", "items": {"type": "string", "enum": SYSTEM_PACKAGES}}}}, "example": {"memoryMb": 512, "command": "node dist/index.js"}}}},
+    "requestBody": {"required": True, "content": {"application/json": {"schema": {"type": "object", "minProperties": 1, "additionalProperties": False, "properties": {"name": {"type": "string", "maxLength": 40}, "description": {"type": "string", "maxLength": 200}, "type": {"type": "string", "enum": ["bot", "site"]}, "language": {"type": "string"}, "entry": {"type": "string"}, "command": {"type": "string"}, "installCommand": nullable("string"), "version": {"type": "string"}, "root": {"type": "string"}, "memoryMb": {"type": "integer"}, "subdomain": {"type": "string"}, "port": {"type": "integer"}, "systemPackages": {"type": "array", "items": {"type": "string", "enum": SYSTEM_PACKAGES}}, "clientRef": nullable("string", pattern=CLIENT_REF_PATTERN)}}, "example": {"memoryMb": 512, "command": "node dist/index.js"}}}},
     "x-codeSamples": call_samples("PATCH", "", body={"memoryMb": 512, "command": "node dist/index.js"}),
     "responses": {
         "200": {"description": "Salvo.", "content": {"application/json": {"schema": {"type": "object", "required": ["project", "isRestartRequired"], "properties": {"project": ref("Project"), "isRestartRequired": {"type": "boolean"}}}, "example": {"project": {**PROJECT_EXAMPLE, "memoryMb": 512, "command": "node dist/index.js"}, "isRestartRequired": True}}}},
-        "400": resp("Campo fora do formato, ou nenhum campo.", [("invalid_request", err("invalid_request", "Envie o que quer mudar: nome, descrição, publicação na web (tipo), linguagem, arquivo principal, comando de início, comando de instalação, versão, pasta servida, memória, subdomínio, porta ou pacotes do sistema."))]),
+        "400": resp("Campo fora do formato, ou nenhum campo.", [("invalid_request", err("invalid_request", "Envie o que quer mudar: nome, descrição, publicação na web (tipo), linguagem, arquivo principal, comando de início, comando de instalação, versão, pasta servida, memória, subdomínio, porta, pacotes do sistema ou a etiqueta do cliente (clientRef)."))]),
         "401": R401,
         "403": resp("A chave não tem a permissão.", []),
         "404": R404,

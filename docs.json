@@ -127,7 +127,8 @@
                   "account/gift-codes",
                   "account/enterprise-support",
                   "account/security",
-                  "account/teams"
+                  "account/teams",
+                  "account/reseller"
                 ]
               },
               {
