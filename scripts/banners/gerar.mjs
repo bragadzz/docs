@@ -1,5 +1,6 @@
 // Banners do topo das páginas (visual aprovado pelo dono em 20/12/2026): uma cena real do assunto à
-// esquerda e o símbolo da Cube cortado à direita. Gera images/banners/*.png em 1264×380 (2× de 632×190).
+// esquerda e o símbolo da Cube cortado à direita. Gera images/banners/*.png em 1264×380 (2× de 632×190) e,
+// para os atalhos da Introdução, tile-*.png em 800×450 (2× de 400×225), com a cena maior.
 //   WEB=~/Documents/GitHub/cube-hosting-web PW=<playwright-core> node scripts/banners/gerar.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,13 +44,24 @@ u{display:inline-block;width:6px;height:6px;border-radius:9px}
 .plan{border:1px solid #ffffff1a;border-radius:999px;padding:7px 13px;font-size:13px;color:#c9cfdb}.plan.on{background:#796CFC;border-color:#796CFC;color:#fff}
 .q{align-self:flex-start;background:#796CFC;border-radius:14px 14px 14px 4px;padding:8px 14px;font-size:13.5px}.a{display:flex;gap:9px;align-items:center;background:#141722;border:1px solid #ffffff1a;border-radius:14px;padding:10px 14px;font-size:13.5px;align-self:flex-start}.a .m{width:18px;height:18px;flex:none}
 pre{font:400 13px/1.9 'Geist Mono';color:#d7dbe4;white-space:pre}pre em{color:#34d399;font-style:normal}pre s{color:#6e7583;text-decoration:none}pre b{color:#6FB4FF;font-weight:500}`;
-const html = `<!doctype html><meta charset=utf-8><style>${css}</style>${Object.entries(SCENES).map(([k, v]) => `<div class="bn" id="${k}"><div class="glow"></div><div class="mk">${mark}</div><div class="bb">${v}</div></div>`).join('')}`;
+const TILES = ['hospedagem', 'bancos', 'discord', 'ai', 'ferramentas', 'blob'];
+// Nos atalhos a cena tem menos espaço: o texto fica mais curto.
+const TILE_SCENES = {
+  ...SCENES,
+  discord: `<span class="chip big">${ic(DISCORD, '#5865F2', 34)}</span>${card('Bot da loja', `<i>${dot('#34d399')}Online</i>`)}`,
+  ferramentas: `<pre><b>$</b> cube deploy\n<em>✓</em> Enviado (v14)\n<em>✓</em> No ar em 8 s</pre>`,
+  blob: `${card('logo.png', '<i>público</i>')}<div class="url">cdn.cubehost.dev/…/logo.png</div>`,
+};
+const tileCss = `.tile{width:400px;height:225px}.tile .mk{height:92%;top:4%;right:-11%}.tile .bb{left:8%;width:56%}
+.tile .chips{grid-template-columns:repeat(4,44px);gap:8px}.tile .chips.four{grid-template-columns:repeat(2,64px)}`;
+const box = (id, cls, v) => `<div class="bn ${cls}" id="${id}"><div class="glow"></div><div class="mk">${mark}</div><div class="bb">${v}</div></div>`;
+const html = `<!doctype html><meta charset=utf-8><style>${css}${tileCss}</style>${Object.entries(SCENES).map(([k, v]) => box(k, '', v)).join('')}${TILES.map((k) => box(`tile-${k}`, 'tile', TILE_SCENES[k])).join('')}`;
 const { chromium } = (await import(process.env.PW ?? `${process.env.HOME}/Documents/post-cube/node_modules/playwright-core/index.js`)).default;
 const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 700, height: 300 } });
 await page.setContent(html);
 await page.waitForTimeout(1500);
 fs.mkdirSync(OUT, { recursive: true });
-for (const k of Object.keys(SCENES)) await page.locator(`#${k}`).screenshot({ path: `${OUT}/${k}.png`, omitBackground: true });
+for (const k of [...Object.keys(SCENES), ...TILES.map((t) => `tile-${t}`)]) await page.locator(`#${k}`).screenshot({ path: `${OUT}/${k}.png`, omitBackground: true });
 await browser.close();
 console.log(Object.keys(SCENES).length, 'banners em', OUT);
