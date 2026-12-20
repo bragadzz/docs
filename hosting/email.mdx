@@ -1,0 +1,214 @@
+---
+title: "E-mail"
+description: "Envie código de login, recibo e aviso do seu projeto pela API, com o seu domínio no remetente, e veja o que foi entregue."
+icon: "mail"
+---
+
+O **E-mail** envia as mensagens do seu projeto, como código de login, recibo e aviso de pedido, com o **seu domínio no remetente**. O projeto faz um pedido para a API, e o painel mostra se o e-mail foi entregue, voltou ou foi marcado como spam.
+
+O envio direto por SMTP (portas 25, 465 e 587) continua bloqueado em todos os projetos: use esta API.
+
+## Planos e limites
+
+| Plano | E-mails por dia |
+| --- | --- |
+| Free | Não inclui |
+| Block | 100 |
+| Stack | 150 |
+| Tower | 250 |
+| Fortress | 500 |
+| Monolith | 1.000 |
+| Empresas | De 2.000 (Empresas 32), conforme o tamanho |
+
+- Cada destinatário conta um, também em cópia (`cc`) e em cópia oculta (`bcc`).
+- O limite volta a zero à meia-noite, no horário de Brasília.
+- Um e-mail vai para até 50 endereços, e a conta faz até 60 envios por minuto.
+- O e-mail que a Cube recusa não conta no limite.
+- Anexos ainda não são aceitos. Guarde o arquivo no [Blob](/hosting/blob) e mande o link.
+
+## Verificar o domínio
+
+<Steps>
+  <Step title="Adicione o domínio">
+    No painel, abra **E-mail** e clique em **Adicionar domínio**. Digite só o nome, como `loja.com.br`. Para usar um subdomínio no remetente, adicione o subdomínio.
+  </Step>
+  <Step title="Crie os dois registros">
+    Copie os dois registros **TXT** para onde você gerencia o DNS do domínio. O primeiro (`cube._domainkey`) prova que o e-mail é seu e libera o envio. O segundo (`_dmarc`) protege o domínio contra golpe e é recomendado. Se o domínio já tem um registro `_dmarc`, mantenha o seu.
+  </Step>
+  <Step title="Espere a verificação">
+    A Cube confere sozinha a cada minuto. Para não esperar, clique em **Verificar agora**. Quando aparecer **Pronto para enviar**, o seu projeto já pode usar o domínio.
+  </Step>
+</Steps>
+
+Os registros não mudam o e-mail que você já usa nesse domínio. A conta tem até 10 domínios de e-mail.
+
+## Enviar
+
+Em **Chaves de API**, crie uma chave pelo modelo **Só E-mail**, que envia e não faz mais nada, e guarde-a numa [variável de ambiente](/hosting/environment-variables) do projeto, como `CUBE_API_KEY`.
+
+<CodeGroup>
+
+```javascript Node.js
+const res = await fetch('https://app.cubehosting.com.br/api/emails', {
+  method: 'POST',
+  headers: {
+    authorization: `Bearer ${process.env.CUBE_API_KEY}`,
+    'content-type': 'application/json',
+  },
+  body: JSON.stringify({
+    from: 'Minha Loja <oi@loja.com.br>',
+    to: 'cliente@exemplo.com',
+    subject: 'Seu código é 482913',
+    html: '<p>Use o código <b>482913</b> para entrar.</p>',
+  }),
+});
+const { id } = await res.json();
+```
+
+```python Python
+import os
+import requests
+
+res = requests.post(
+    "https://app.cubehosting.com.br/api/emails",
+    headers={"Authorization": f"Bearer {os.environ['CUBE_API_KEY']}"},
+    json={
+        "from": "Minha Loja <oi@loja.com.br>",
+        "to": "cliente@exemplo.com",
+        "subject": "Seu código é 482913",
+        "html": "<p>Use o código <b>482913</b> para entrar.</p>",
+    },
+    timeout=20,
+)
+email_id = res.json()["id"]
+```
+
+```php PHP
+<?php
+$ch = curl_init('https://app.cubehosting.com.br/api/emails');
+curl_setopt_array($ch, [
+    CURLOPT_POST => true,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_HTTPHEADER => [
+        'Authorization: Bearer ' . getenv('CUBE_API_KEY'),
+        'Content-Type: application/json',
+    ],
+    CURLOPT_POSTFIELDS => json_encode([
+        'from' => 'Minha Loja <oi@loja.com.br>',
+        'to' => 'cliente@exemplo.com',
+        'subject' => 'Seu código é 482913',
+        'html' => '<p>Use o código <b>482913</b> para entrar.</p>',
+    ]),
+]);
+$email = json_decode(curl_exec($ch), true);
+```
+
+```go Go
+body, _ := json.Marshal(map[string]string{
+	"from":    "Minha Loja <oi@loja.com.br>",
+	"to":      "cliente@exemplo.com",
+	"subject": "Seu código é 482913",
+	"html":    "<p>Use o código <b>482913</b> para entrar.</p>",
+})
+req, _ := http.NewRequest("POST", "https://app.cubehosting.com.br/api/emails", bytes.NewReader(body))
+req.Header.Set("Authorization", "Bearer "+os.Getenv("CUBE_API_KEY"))
+req.Header.Set("Content-Type", "application/json")
+res, err := http.DefaultClient.Do(req)
+```
+
+```ruby Ruby
+require "json"
+require "net/http"
+
+res = Net::HTTP.post(
+  URI("https://app.cubehosting.com.br/api/emails"),
+  {
+    from: "Minha Loja <oi@loja.com.br>",
+    to: "cliente@exemplo.com",
+    subject: "Seu código é 482913",
+    html: "<p>Use o código <b>482913</b> para entrar.</p>"
+  }.to_json,
+  "Authorization" => "Bearer #{ENV['CUBE_API_KEY']}",
+  "Content-Type" => "application/json"
+)
+```
+
+```java Java
+var json = """
+    {"from":"Minha Loja <oi@loja.com.br>","to":"cliente@exemplo.com",
+     "subject":"Seu código é 482913","html":"<p>Use o código <b>482913</b> para entrar.</p>"}""";
+var request = HttpRequest.newBuilder(URI.create("https://app.cubehosting.com.br/api/emails"))
+    .header("Authorization", "Bearer " + System.getenv("CUBE_API_KEY"))
+    .header("Content-Type", "application/json")
+    .POST(HttpRequest.BodyPublishers.ofString(json))
+    .build();
+var response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+```
+
+```csharp C#
+using System.Net.Http.Json;
+
+using var http = new HttpClient();
+http.DefaultRequestHeaders.Add("Authorization", $"Bearer {Environment.GetEnvironmentVariable("CUBE_API_KEY")}");
+var response = await http.PostAsJsonAsync("https://app.cubehosting.com.br/api/emails", new {
+    from = "Minha Loja <oi@loja.com.br>",
+    to = "cliente@exemplo.com",
+    subject = "Seu código é 482913",
+    html = "<p>Use o código <b>482913</b> para entrar.</p>",
+});
+```
+
+```bash cURL
+curl https://app.cubehosting.com.br/api/emails \
+  -H "Authorization: Bearer $CUBE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"from":"Minha Loja <oi@loja.com.br>","to":"cliente@exemplo.com","subject":"Seu código é 482913","html":"<p>Use o código <b>482913</b> para entrar.</p>"}'
+```
+
+</CodeGroup>
+
+A resposta traz o `id` do e-mail: `{ "id": "01JFJ3…" }`.
+
+| Campo | O que é |
+| --- | --- |
+| `from` | O remetente, com ou sem nome: `oi@loja.com.br` ou `Minha Loja <oi@loja.com.br>`. O domínio precisa estar verificado na conta. |
+| `to` | Um endereço ou uma lista. |
+| `subject` | O assunto, até 500 caracteres. |
+| `html`, `text` | O conteúdo. Mande um dos dois, ou os dois. |
+| `cc`, `bcc` | Cópia e cópia oculta: um endereço ou uma lista. |
+| `replyTo` | Para onde vai a resposta, se não for o remetente. |
+| `headers` | Cabeçalhos extras: os que começam com `X-`, `List-Unsubscribe`, `References` e `In-Reply-To`. |
+
+### Não enviar duas vezes
+
+Se o seu código pode repetir o pedido, mande o cabeçalho `Idempotency-Key` com um texto só daquele e-mail, como `pedido-1042-recibo`. O segundo pedido com a mesma chave devolve o `id` do primeiro, sem enviar nem contar de novo. A chave vale por 30 dias.
+
+## Acompanhar
+
+Na página **E-mail**:
+
+- **Enviados:** os últimos e-mails, com a situação de cada um: **A caminho**, **Entregue**, **Voltou**, **Marcado como spam** ou **Não saiu**.
+- **Métricas:** os envios por dia e por domínio, e as taxas de volta e de spam.
+
+O destinatário, o assunto e a situação ficam por 30 dias. O conteúdo do e-mail não é guardado.
+
+## Para o envio não ser pausado
+
+Os provedores de e-mail bloqueiam quem manda mensagem que ninguém pediu, e isso atrapalharia todas as contas. Por isso:
+
+- O endereço que não existe, ou que marcou um e-mail seu como spam, fica **bloqueado** para a sua conta.
+- A partir de 100 envios em 30 dias, a conta com **4%** de e-mails para endereço que não existe, ou **0,08%** marcados como spam (a partir de 3), tem o envio **pausado**. Fale com a gente no Suporte para voltar.
+- Propaganda, lista comprada e mensagem que finge ser de outra empresa não são permitidas. Veja a [Política de Uso Aceitável](https://app.cubehosting.com.br/acceptable-use).
+
+## Erros
+
+| Código | O que fazer |
+| --- | --- |
+| `email_not_in_plan` (403) | O Free não envia. Assine um plano. |
+| `email_domain_not_verified` (403) | Verifique o domínio do `from` em **E-mail › Domínios**. |
+| `email_quota_exceeded` (429) | O envio passa do limite do dia. Espere a meia-noite ou mude de plano. |
+| `too_many_requests` (429) | Passou de 60 envios por minuto. Espere o tempo do `Retry-After`. |
+| `recipient_blocked` (422) | Um dos endereços está bloqueado. Tire-o da lista e envie de novo. |
+| `email_rejected` (422) | O e-mail foi recusado. Confira os endereços e o conteúdo. |
+| `email_paused` (403) | O envio da conta está pausado. Fale com o Suporte. |
+| `email_unavailable` (503) | O envio não respondeu. Tente de novo em instantes: nada contou no limite. |

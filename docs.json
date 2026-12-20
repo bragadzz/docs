@@ -87,6 +87,7 @@
                   "hosting/versions",
                   "hosting/databases",
                   "hosting/blob",
+                  "hosting/email",
                   "hosting/logs-and-metrics",
                   "hosting/analytics",
                   "hosting/alerts",
