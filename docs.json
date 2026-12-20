@@ -9,8 +9,8 @@
     "dark": "#8B37ED"
   },
   "logo": {
-    "light": "/logo/light.png",
-    "dark": "/logo/dark.png",
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg",
     "href": "https://docs.cubehosting.com.br"
   },
   "favicon": "/favicon.png",
