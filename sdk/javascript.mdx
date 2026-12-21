@@ -93,6 +93,21 @@ const res = await cube.downloadBlob(object.id); // pelo link temporário, sem a 
 
 Se uma parte não chega (o SDK tenta cada uma 3 vezes), o erro é um `CubeUploadError` com o `objectId`: chame `uploadBlob(path, data, { objectId })` com o mesmo arquivo para mandar só o que falta. As partes que chegaram ficam guardadas por 24 horas.
 
+## E-mail
+
+Com a chave do modelo **Só E-mail**: o [envio](/hosting/email) (com o conteúdo ou com um [modelo](/email/templates)), os [contatos](/email/contacts) e os [eventos](/email/events) das automações. Ainda não saiu numa versão publicada.
+
+```ts
+await cube.sendEmail(
+  { to: 'cliente@exemplo.com', template: 'codigo-de-login', variables: { codigo: '482913' } },
+  { idempotencyKey: 'login-1042' },
+);
+await cube.upsertEmailContact({ email: 'carla@exemplo.com', firstName: 'Carla', listIds: ['Novidades'] });
+await cube.sendEmailEvent({ email: 'carla@exemplo.com', event: 'compra', properties: { valor: 189.9 } });
+```
+
+Na conta nova, o [teto por hora](/hosting/email#conta-nova) responde `CubeApiError` com o `code` `email_hourly_limit` e o `retryAfterSeconds`.
+
 ## Arquivos do projeto
 
 Com uma chave com **Arquivos · ler** (`files:read`) para ler e **Arquivos · escrever** (`files:write`) para mudar, nos planos pagos. Tudo acontece na caixa do seu projeto, e cada ação entra na Atividade com o nome da chave.

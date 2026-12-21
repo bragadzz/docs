@@ -91,6 +91,23 @@ O link (o `publicUrl` do objeto ou o de `create_blob_download_url`) abre com qua
 
 Se uma parte não chega (o SDK tenta cada uma 3 vezes), o erro é um `CubeUploadError` com o `object_id`: chame `upload_blob(path, data, object_id=...)` com o mesmo arquivo para mandar só o que falta. As partes que chegaram ficam guardadas por 24 horas.
 
+## E-mail
+
+Com a chave do modelo **Só E-mail**: o [envio](/hosting/email) (com o conteúdo ou com um [modelo](/email/templates)), os [contatos](/email/contacts) e os [eventos](/email/events) das automações. O `from` da API é `from_`, porque `from` é palavra do Python. Ainda não saiu numa versão publicada.
+
+```python
+cube.send_email(
+    to="cliente@exemplo.com",
+    template="codigo-de-login",
+    variables={"codigo": "482913"},
+    idempotency_key="login-1042",
+)
+cube.upsert_email_contact("carla@exemplo.com", first_name="Carla", list_ids=["Novidades"])
+cube.send_email_event("carla@exemplo.com", "compra", {"valor": 189.9})
+```
+
+Na conta nova, o [teto por hora](/hosting/email#conta-nova) levanta `CubeApiError` com o `code` `email_hourly_limit` e o `retry_after_seconds`.
+
 ## Arquivos do projeto
 
 Com uma chave com **Arquivos · ler** (`files:read`) para ler e **Arquivos · escrever** (`files:write`) para mudar, nos planos pagos. Tudo acontece na caixa do seu projeto, e cada ação entra na Atividade com o nome da chave.

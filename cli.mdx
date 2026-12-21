@@ -76,6 +76,10 @@ Cole a chave quando ela for pedida: ela não aparece na tela. A CLI confere a ch
 | `cube files rm <id> <caminho>` | Apaga um arquivo, ou uma pasta com tudo dentro, sem pedir confirmação. |
 | `cube files mv <id> <de> <para> [--force]` | Move ou renomeia. `<para>` é o caminho novo inteiro, com o nome (`src/config.json`), não só a pasta: com uma pasta que existe, sai com `file_already_exists`. A pasta do destino precisa existir. Por cima de um arquivo que existe, só com `--force` (de arquivo para arquivo). |
 | `cube apply <id>` | Aplica as mudanças nos arquivos (reinstala as dependências só se o manifesto mudou) e acompanha a instalação como o `cube deploy`, com a mesma conferida de 15 s e os mesmos códigos de saída. `--no-wait` não espera. Versão 0.3.1 ou mais nova. |
+| `cube email send --to <e-mail> --template <nome> --var NOME=valor` | Envia pelo [E-mail](/hosting/email) com um [modelo](/email/templates) publicado (`--var` quantas vezes precisar). Ainda não saiu numa versão publicada. |
+| `cube email send --from <remetente> --to <e-mail> --subject <assunto> --text <texto>` | Envia o texto, ou o HTML de um arquivo com `--html <arquivo>`. `--to` aceita vários, separados por vírgula ou repetindo a opção. |
+| `cube email contact <e-mail> [--name <nome>] [--list <lista>] [--set NOME=valor]` | Cria ou atualiza o [contato](/email/contacts) e põe nas listas (pelo nome ou pelo id). |
+| `cube email event <e-mail> <evento> [--set NOME=valor]` | Manda um [evento](/email/events), como `cadastro` ou `compra`, que começa as automações. |
 | `cube help` | Todos os comandos e opções. |
 
 O `<id>` é o ID do projeto: está em `cube projects` e no topo da página do projeto no painel.
