@@ -1,0 +1,67 @@
+---
+title: "Hospedar com o seu Dockerfile (imagem própria)"
+sidebarTitle: "Imagem própria"
+description: "Envie o .zip com o seu Dockerfile: a Cube monta a imagem a cada envio e roda o projeto nela. Imagem de até 2 GB, a partir do plano Tower."
+icon: "box"
+---
+
+<img src="/images/banners/hospedagem.png" alt="" className="cube-banner" noZoom />
+
+Com a **imagem própria**, o projeto roda a imagem que o **seu Dockerfile** gera. Serve para o que não cabe na lista de linguagens: um programa com dependências do sistema, uma ferramenta pronta, uma versão que a Cube não tem.
+
+A imagem própria está nos planos **Tower, Fortress, Monolith e Empresas**. Abaixo do Tower, a opção aparece bloqueada no painel e a API responde [`custom_image_not_in_plan`](/errors#param-custom-image-not-in-plan).
+
+## Como enviar
+
+Ponha o `Dockerfile` no .zip, junto do código. No **Novo projeto**, abra **Avançado** e escolha **Imagem própria** na Linguagem. Ou use o `cube.json`:
+
+```json cube.json
+{
+  "name": "Minha API",
+  "type": "site",
+  "language": "docker"
+}
+```
+
+```dockerfile Dockerfile
+FROM node:24-slim
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "server.js"]
+```
+
+- **`dockerfile`** (opcional): o caminho do Dockerfile dentro do .zip, como `"docker/Dockerfile.prod"`. Sem ele, o `Dockerfile` da raiz.
+- **`command`** (opcional): troca o `CMD` e o `ENTRYPOINT` da imagem, e roda pelo `/bin/sh`. Sem ele, vale o que o Dockerfile diz.
+- A imagem própria não tem `version`, `installCommand`, `build` nem `systemPackages`: o Dockerfile faz esse papel. Com eles, o envio é recusado com `invalid_config`.
+
+Em **Configurações** › **Geral**, você troca o caminho do Dockerfile e o comando de início. Os dois valem no próximo início.
+
+## Como funciona
+
+- **Build a cada envio:** a Cube monta a imagem com o seu Dockerfile a cada envio, do zero. O build tem **até 15 minutos** e **3 GB de memória**, e baixa a imagem do `FROM` pela internet.
+- **Imagem de até 2 GB.** Uma imagem maior para no build com [A imagem ficou grande demais](#a-imagem-ficou-grande-demais).
+- **Usuário:** o projeto roda como o usuário da sua conta, nunca como root. O `USER` do Dockerfile não vale. Por isso, o app não instala nada nem troca dono de arquivo ao subir: faça isso no Dockerfile.
+- **Onde gravar:** o sistema de arquivos da imagem é só leitura. Grave o que precisa ficar em **`/dados`**, a pasta do projeto, que conta no [disco do plano](/account/plans#disco-por-projeto). A `/tmp` também aceita gravação, mas some ao reiniciar.
+- **`VOLUME`:** cada pasta do `VOLUME` do Dockerfile aceita gravação, mas **não guarda nada entre reinícios**. O log da instalação avisa. Aponte o app para `/dados`.
+- **Site:** o app escuta em `0.0.0.0`, na porta da variável `PORT`. Se ele só escuta numa porta fixa, diga qual no `port` do `cube.json` (de 1024 a 65535).
+- **Variáveis:** as [variáveis de ambiente](/hosting/environment-variables) do projeto valem por cima do `ENV` do Dockerfile.
+- **Pasta de trabalho:** vale o `WORKDIR` do Dockerfile. O código do .zip também fica em `/dados/app`.
+
+## A imagem ficou grande demais
+
+**O que significa:** a imagem passou de 2 GB, e o build parou.
+
+**Por que acontece:** a imagem base é grande, ou o Dockerfile deixa na imagem o que só serve para compilar (compiladores, caches do gerenciador de pacotes, arquivos de teste).
+
+**Como corrigir:**
+
+1. Use uma imagem base menor, como as terminadas em `-slim` ou `-alpine`.
+2. Apague no mesmo `RUN` o que o build baixou: `rm -rf /var/lib/apt/lists/*` depois do `apt-get install`, ou `npm ci --omit=dev`.
+3. Compile num estágio separado e copie só o programa pronto para a imagem final (`COPY --from=build`).
+4. Envie de novo.
+
+## O build passou da memória
+
+O build da imagem tem 3 GB de memória, e o que ele grava no sistema de arquivos também conta nesse total. Passou disso, o build para com o erro [`install_out_of_memory`](/errors#param-install-out-of-memory). Os passos da seção acima também ajudam aqui.

@@ -91,6 +91,7 @@
                   "hosting/dotnet",
                   "hosting/elixir",
                   "hosting/rust",
+                  "hosting/custom-image",
                   "hosting/bun-and-deno",
                   "hosting/templates",
                   "hosting/lavalink",

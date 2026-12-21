@@ -19,8 +19,12 @@ O `cube.json` fica na **raiz do .zip** e diz à Cube como rodar o seu projeto. E
 
 ## Chaves
 
-<ResponseField name="language" type='"node" | "python" | "java" | "go" | "php" | "ruby" | "dotnet" | "elixir" | "rust" | "static"' required>
-  A linguagem do projeto. `java` roda um `.jar` pronto ([Hospedar Java](/hosting/java)), `go` compila o projeto a cada envio ([Hospedar Go](/hosting/go)), `php` instala o `composer.json` e serve o site sem comando ([Hospedar PHP](/hosting/php)) `ruby` instala o `Gemfile` ([Hospedar Ruby](/hosting/ruby)), `dotnet` publica o projeto C#, F# ou Visual Basic a cada envio ([Hospedar .NET](/hosting/dotnet)) `elixir` baixa e compila o projeto do `mix.exs` a cada envio ([Hospedar Elixir](/hosting/elixir)) e `rust` compila o projeto do `Cargo.toml` em release a cada envio ([Hospedar Rust](/hosting/rust)). `static` é o **site só de HTML**: a Cube serve os arquivos, sem comando, versão nem build. Veja [Hospedar um site HTML](/hosting/static-site).
+<ResponseField name="language" type='"node" | "python" | "java" | "go" | "php" | "ruby" | "dotnet" | "elixir" | "rust" | "static" | "docker"' required>
+  A linguagem do projeto. `java` roda um `.jar` pronto ([Hospedar Java](/hosting/java)), `go` compila o projeto a cada envio ([Hospedar Go](/hosting/go)), `php` instala o `composer.json` e serve o site sem comando ([Hospedar PHP](/hosting/php)) `ruby` instala o `Gemfile` ([Hospedar Ruby](/hosting/ruby)), `dotnet` publica o projeto C#, F# ou Visual Basic a cada envio ([Hospedar .NET](/hosting/dotnet)) `elixir` baixa e compila o projeto do `mix.exs` a cada envio ([Hospedar Elixir](/hosting/elixir)) e `rust` compila o projeto do `Cargo.toml` em release a cada envio ([Hospedar Rust](/hosting/rust)). `static` é o **site só de HTML**: a Cube serve os arquivos, sem comando, versão nem build. Veja [Hospedar um site HTML](/hosting/static-site). `docker` é a **imagem própria**: o projeto roda a imagem do seu Dockerfile, a partir do plano Tower, sem `version`, `installCommand`, `build` nem `systemPackages` ([Imagem própria](/hosting/custom-image)).
+</ResponseField>
+
+<ResponseField name="dockerfile" type="string" default="Dockerfile">
+  Só no `docker`: o caminho do Dockerfile dentro do .zip, como `"docker/Dockerfile.prod"`. Sem ele, o `Dockerfile` da raiz. Precisa ser um caminho dentro do projeto, sem `..`; fora disso, `invalid_config` com `field: "dockerfile"`. No `docker`, o `command` é opcional e troca o `CMD` da imagem.
 </ResponseField>
 
 <ResponseField name="command" type="string">
