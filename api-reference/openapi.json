@@ -13238,7 +13238,9 @@
                       "database": null,
                       "minimumMemoryMb": null,
                       "minimumPlan": null,
-                      "connection": null
+                      "connection": null,
+                      "generatedVariables": [],
+                      "urlVariable": null
                     },
                     {
                       "id": "lavalink",
@@ -13259,7 +13261,9 @@
                       "connection": {
                         "port": 2333,
                         "passwordVariable": "LAVALINK_SERVER_PASSWORD"
-                      }
+                      },
+                      "generatedVariables": [],
+                      "urlVariable": null
                     },
                     {
                       "id": "discord-postgres-bot",
@@ -13285,7 +13289,9 @@
                       },
                       "minimumMemoryMb": null,
                       "minimumPlan": null,
-                      "connection": null
+                      "connection": null,
+                      "generatedVariables": [],
+                      "urlVariable": null
                     },
                     {
                       "id": "express-api",
@@ -13300,7 +13306,35 @@
                       "database": null,
                       "minimumMemoryMb": null,
                       "minimumPlan": null,
-                      "connection": null
+                      "connection": null,
+                      "generatedVariables": [],
+                      "urlVariable": null
+                    },
+                    {
+                      "id": "evolution-api",
+                      "name": "Evolution API",
+                      "description": "API não oficial de WhatsApp, de código aberto, para mandar e receber mensagens com webhooks. O PostgreSQL é criado junto e a chave de acesso, gerada pela Cube.",
+                      "type": "site",
+                      "language": "node",
+                      "version": "24",
+                      "memoryMb": 1024,
+                      "port": 8080,
+                      "variables": [],
+                      "database": {
+                        "engine": "postgres",
+                        "variable": "DATABASE_URL",
+                        "memoryMb": 512
+                      },
+                      "minimumMemoryMb": 1024,
+                      "minimumPlan": {
+                        "id": "block",
+                        "name": "Block"
+                      },
+                      "connection": null,
+                      "generatedVariables": [
+                        "AUTHENTICATION_API_KEY"
+                      ],
+                      "urlVariable": "SERVER_URL"
                     }
                   ]
                 }
@@ -20175,7 +20209,9 @@
           "database",
           "minimumMemoryMb",
           "minimumPlan",
-          "connection"
+          "connection",
+          "generatedVariables",
+          "urlVariable"
         ],
         "properties": {
           "id": {
@@ -20210,7 +20246,8 @@
             "enum": [
               "node",
               "python",
-              "java"
+              "java",
+              "php"
             ]
           },
           "version": {
@@ -20347,6 +20384,24 @@
               }
             ],
             "description": "O projeto é um serviço privado da conta (o [Lavalink](/hosting/lavalink)): os outros projetos conectam pelo `internalHost`, nesta porta, com a senha de [Ver a conexão](/api-reference/projects/connection)."
+          },
+          "generatedVariables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Variáveis que a Cube preenche na criação com um valor aleatório forte (a chave de acesso da [Evolution API](/hosting/templates#evolution-api)). O valor que vier no pedido é ignorado, e elas entram nas obrigatórias para iniciar."
+          },
+          "urlVariable": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Só em site: a variável que a Cube preenche na criação com o endereço do projeto, `https://<subdomínio>.cubehost.dev` (o `N8N_WEBHOOK_URL` do [n8n](/hosting/templates#n8n)). O valor que vier no pedido é ignorado."
           }
         }
       },

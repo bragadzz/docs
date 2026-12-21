@@ -16,6 +16,10 @@ Para criar um projeto a partir de um deles, mande o `id` no campo `template` de 
   Um template com `connection` (o [Lavalink](/hosting/lavalink)) é um serviço privado da sua conta: a Cube gera a senha na variável de `connection.passwordVariable`, e os seus projetos conectam pelo `internalHost` dele nessa porta. `minimumPlan` diz de qual plano ele está disponível.
 </Tip>
 
+<Tip>
+  As variáveis de `generatedVariables` (a chave de acesso da [Evolution API](/hosting/templates#evolution-api)) e a de `urlVariable` (o endereço do site, como o `N8N_WEBHOOK_URL` do [n8n](/hosting/templates#n8n)) a Cube preenche ao criar. Não mande essas em `variables`: o valor que vier é ignorado.
+</Tip>
+
 ## Erros comuns
 
 | Código | HTTP | O que fazer |

@@ -1,7 +1,7 @@
 ---
-title: "Templates: bot de Discord, Lavalink e API prontos"
+title: "Templates: bots, n8n, WordPress e Evolution API"
 sidebarTitle: "Templates"
-description: "Bot discord.js, bot discord.py, bot de música, Lavalink, API Express e FastAPI prontos: escolha o template, preencha o que ele pede e o projeto fica no ar."
+description: "Bots de Discord, agente de IA, Lavalink, n8n, WordPress, Evolution API e APIs prontos: escolha o template, preencha o que ele pede e o projeto fica no ar."
 icon: "blocks"
 ---
 
@@ -21,6 +21,10 @@ Um **template** é um projeto pronto, mantido pela Cube. Você escolhe, dá um n
 | **API Express** | Site | Node.js 24 | 512 MB | nada |
 | **API FastAPI** | Site | Python 3.12 | 512 MB | nada |
 | **Site estático** | Site | Node.js 24 | 512 MB | nada |
+| **Agente de IA** | Bot | Node.js 24 | 256 MB | `DISCORD_TOKEN`, `AI_API_KEY` e `AI_MODEL` |
+| **n8n** | Site | Node.js 24 | 1 GB (a partir do Block) | nada: o endereço dos webhooks é preenchido pela Cube |
+| **WordPress** | Site | PHP 8.4 | 512 MB | nada: cria um MySQL de 512 MB |
+| **Evolution API** | Site | Node.js 24 | 1 GB | nada: cria um PostgreSQL de 512 MB e gera a chave de acesso |
 
 - **Bot discord.js** e **Bot discord.py**: o comando `/ping`, pronto para você criar os seus.
 - **Bot de música**: `/tocar` toca um link direto de áudio (mp3, ogg, wav…) ou de uma rádio online no seu canal de voz, e `/parar` sai. O FFmpeg já vem instalado. Toque só o que você tem direito de tocar.
@@ -28,8 +32,12 @@ Um **template** é um projeto pronto, mantido pela Cube. Você escolhe, dá um n
 - **Bot com PostgreSQL**: `/anotar` guarda uma anotação e `/notas` mostra as suas 10 últimas. O [banco de dados](/hosting/databases) é criado junto e a conexão chega pronta na variável `DATABASE_URL`. Precisa de um plano com banco (a partir do Stack) e de memória livre para os dois.
 - **API Express** e **API FastAPI**: `GET /` e `GET /health` em JSON, num endereço `https://<nome>.cubehost.dev`. No FastAPI, a documentação interativa fica em `/docs`.
 - **Site estático**: HTML e CSS sem dependência nenhuma. Troque a pasta `public` pelo seu site.
+- **Agente de IA**: um bot de Discord que conversa com IA pelo `/ia` e lembra a conversa de cada canal. Funciona com qualquer API no formato da OpenAI. Veja [Agente de IA](#agente-de-ia).
+- **n8n**: automação de tarefas num editor visual, com os fluxos guardados no próprio projeto. Veja [n8n](#n8n).
+- **WordPress**: o WordPress oficial para blogs, sites e lojas, com o banco MySQL criado junto. Veja [WordPress](#wordpress).
+- **Evolution API**: uma API **não oficial** de WhatsApp, de código aberto, para mandar e receber mensagens. Veja [Evolution API](#evolution-api).
 
-Os bots rodam em qualquer plano, inclusive no Free: lá, a memória é cortada no que cabe no plano (100 MB). O Lavalink é a exceção: ele pede 512 MB e entra a partir do Block. Nos pagos, o bot entra com os 256 MB sugeridos, que são também o mínimo de um bot. Os sites e APIs são dos [planos pagos](/account/plans).
+Os bots rodam em qualquer plano, inclusive no Free: lá, a memória é cortada no que cabe no plano (100 MB). O Lavalink é a exceção: ele pede 512 MB e entra a partir do Block. Nos pagos, o bot entra com os 256 MB sugeridos, que são também o mínimo de um bot. Os sites e APIs são dos [planos pagos](/account/plans). O n8n pede 1 GB e entra a partir do Block. O WordPress e a Evolution API criam um banco junto, então pedem um plano com banco de dados, a partir do Stack.
 
 ## Usar um template
 
@@ -50,6 +58,16 @@ Os bots rodam em qualquer plano, inclusive no Free: lá, a memória é cortada n
 </Note>
 
 Depois de criado, o projeto é como qualquer outro: edite o código na aba **Arquivos** e clique em **Aplicar mudanças**, troque as [variáveis de ambiente](/hosting/environment-variables) e acompanhe tudo em [Logs e métricas](/hosting/logs-and-metrics). Se você trocar o código por outro `.zip` ou pelo [GitHub](/github), o projeto deixa de ser do template, e a Cube para de pedir as variáveis dele.
+
+## O que a Cube preenche
+
+Alguns templates já vêm com variáveis preenchidas, para você não precisar inventar nada:
+
+- **Chave gerada**: a Evolution API recebe uma chave forte e única em `AUTHENTICATION_API_KEY`, criada na hora. O valor nunca vem de fora, e fica guardado cifrado como toda [variável de ambiente](/hosting/environment-variables).
+- **Endereço do site**: o n8n (`N8N_WEBHOOK_URL`) e a Evolution API (`SERVER_URL`) recebem o endereço `https://<nome>.cubehost.dev` do projeto. Se você ligar um [domínio próprio](/hosting/domains), troque o valor da variável e reinicie.
+- **Banco**: o WordPress, a Evolution API e o Bot com PostgreSQL recebem a conexão do banco criado junto em `DATABASE_URL`.
+
+Você vê todas em **Configurações › Variáveis de ambiente**. Apagar a chave gerada faz o projeto parar de iniciar, como uma variável obrigatória.
 
 ## Como pegar o token do bot
 
@@ -76,6 +94,72 @@ Os templates usam só os intents padrão: não precisa ligar **Message Content**
 O painel cria o banco antes do projeto, com o nome que você escolher (sugerido: `discord-postgres-db`), e liga a conexão na variável `DATABASE_URL`. Ao iniciar, o bot espera o banco aceitar conexões e cria a tabela `notes` se ela ainda não existe. O banco aparece em **Bancos de dados**, com a conexão, o uso e o backup diário.
 
 A memória do banco sai do plano junto com a do bot: no Stack (2 GB), o banco de 512 MB e o bot de 256 MB deixam o resto livre para outros projetos.
+
+## Agente de IA
+
+Um bot de Discord que conversa com IA. Use `/ia` com a pergunta, e `/esquecer` apaga a memória do canal. A memória guarda as últimas 20 mensagens de cada canal e some quando o bot reinicia.
+
+| Variável | O que é |
+| --- | --- |
+| `DISCORD_TOKEN` | O token do bot ([como pegar](#como-pegar-o-token-do-bot)). |
+| `AI_API_KEY` | A chave de API da empresa de IA que você usa. |
+| `AI_MODEL` | O nome do modelo, como aparece na documentação da empresa (ex.: `gpt-4o-mini`). |
+| `AI_BASE_URL` | Opcional. O endereço da API. Vazio usa o da OpenAI. Para o OpenRouter, `https://openrouter.ai/api/v1`; para o Groq, `https://api.groq.com/openai/v1`. |
+| `AI_SYSTEM_PROMPT` | Opcional. A personalidade e as regras do agente. |
+
+Os comandos ficam em `index.js` e a conversa com a IA, em `ia.js`. Com a chave errada, o Discord mostra "Não consegui falar com a IA agora", e o erro da empresa de IA aparece nos [logs](/hosting/logs-and-metrics).
+
+## n8n
+
+O n8n oficial, na versão 2, que recebe as correções de segurança. Na primeira vez, a instalação leva uns 2 minutos. Depois, abra o endereço do site e crie a conta de dono do n8n.
+
+- **Dados**: os fluxos, as credenciais e a chave que as protege ficam na pasta `dados-n8n`, dentro dos arquivos do projeto, e entram no [backup](/hosting/backups). Não apague essa pasta: sem a chave, as credenciais salvas não abrem mais.
+- **Webhooks**: o link mostrado pelo n8n usa a `N8N_WEBHOOK_URL`. Com domínio próprio, troque o valor dela.
+- **Fuso horário**: `America/Sao_Paulo`. Para outro, crie a variável `GENERIC_TIMEZONE`.
+- **Atualizar**: mude a versão do `n8n` no `package.json` (dentro da 2) e use **Aplicar mudanças**. Faça um backup antes.
+
+O n8n é distribuído sob a Sustainable Use License: você pode usar no seu próprio negócio, mas não pode revender o n8n como serviço para outras pessoas.
+
+## WordPress
+
+O WordPress oficial, com o MySQL criado junto. Na primeira vez que o projeto inicia, a Cube baixa o WordPress do wordpress.org e confere o arquivo antes de instalar. Abra o endereço do site e siga a instalação: nome do site, usuário e senha. O painel fica em `/wp-admin`.
+
+- **Domínio próprio**: ligue o domínio ao projeto. O WordPress usa o endereço pelo qual foi aberto, sem mexer no `wp-config.php`.
+- **Plugins, temas e atualizações**: pelo painel do WordPress. A Cube só instala na primeira vez e nunca troca o que já existe.
+- **E-mail**: o projeto não envia e-mail sozinho. Para recuperar a senha e mandar formulários, instale um plugin de SMTP e use a sua caixa de e-mail.
+- **Envio de arquivos**: até 64 MB por arquivo.
+- **Chaves de segurança**: geradas na primeira visita e guardadas fora dos arquivos do projeto. Elas não entram no backup: num projeto novo restaurado de um backup, todo mundo entra de novo.
+
+## Evolution API
+
+<Warning>
+  A Evolution API é um projeto de código aberto e **não oficial**: não é do WhatsApp nem da Meta. Ela conecta o número como um aparelho a mais, e o WhatsApp pode banir o número que usa automação fora da API oficial, ainda mais com mensagens em massa. Use um número só para isso. Para atender clientes sem esse risco, use a API oficial do WhatsApp Cloud, que roda como [site](/hosting/sites-and-apis).
+</Warning>
+
+<Steps>
+  <Step title="Crie o projeto">
+    Em **Templates**, use a **Evolution API**. O PostgreSQL é criado junto, e a chave de acesso, gerada. Na primeira vez, a instalação leva cerca de 1 minuto.
+  </Step>
+  <Step title="Entre no painel dela">
+    Abra `https://<nome>.cubehost.dev/manager` e entre com o valor da variável `AUTHENTICATION_API_KEY`, em **Configurações › Variáveis de ambiente**.
+  </Step>
+  <Step title="Conecte o número">
+    Crie uma instância e leia o QR Code com o WhatsApp do número, em **Aparelhos conectados**.
+  </Step>
+</Steps>
+
+Pela API, mande a mesma chave no cabeçalho `apikey`:
+
+```bash
+curl -X POST https://<nome>.cubehost.dev/message/sendText/<instância> \
+  -H "apikey: $AUTHENTICATION_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"number": "5511999999999", "text": "Seu pedido saiu para entrega."}'
+```
+
+A referência completa está em doc.evolution-api.com. As mensagens, os contatos e as instâncias ficam no banco, com backup diário. Cada número é uma instância e usa mais memória: se o log mostrar falta de memória, aumente em **Configurações › Geral**.
+
+**Licença**: Apache 2.0 com condições extras. Não remova o logo nem os créditos do painel dela e, se usar a Evolution API dentro de um sistema seu, avise isso de forma visível para os administradores desse sistema. Os termos completos estão no arquivo `LICENSE` do projeto.
 
 ## Pela API
 
@@ -133,4 +217,4 @@ A resposta traz `missingVariables`: as obrigatórias que não vieram. Com alguma
 
 Sem `memoryMb`, vale a memória sugerida do template, cortada no que sobra no plano e nunca abaixo do mínimo dele (bot: 256 MB nos pagos, 100 MB no Free): no Free, o Bot discord.js entra com 100 MB. Para escolher, mande `memoryMb`; abaixo do mínimo do plano, a resposta é `422` [`invalid_config`](/errors#param-invalid-config) com o `minMemoryMb`.
 
-Para o **Bot com PostgreSQL**, [crie o banco](/api-reference/databases/create) antes e mande o id dele em `databaseId`: a conexão entra na `DATABASE_URL` antes da primeira subida.
+Para o **Bot com PostgreSQL**, o **WordPress** e a **Evolution API**, [crie o banco](/api-reference/databases/create) antes (PostgreSQL ou MySQL, como o template pede em `database.engine`) e mande o id dele em `databaseId`: a conexão entra na `DATABASE_URL` antes da primeira subida. As variáveis de `generatedVariables` e a de `urlVariable` a Cube preenche sozinha: o que vier no pedido para elas é ignorado.
