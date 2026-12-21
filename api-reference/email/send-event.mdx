@@ -1,0 +1,20 @@
+---
+title: "Mandar um evento"
+openapi: "POST /email/events"
+description: "Avise que algo aconteceu com uma pessoa, como um cadastro ou uma compra, para começar e continuar as automações."
+---
+
+A chave precisa da permissão `email-events:send` (no modelo **Só E-mail**). Até 10 eventos por segundo e 100 mil em 24 horas por conta.
+
+Veja [Eventos](/email/events) e [Automações](/email/automations).
+
+## Erros comuns
+
+| Código | HTTP | O que fazer |
+| --- | --- | --- |
+| [`invalid_request`](/errors#param-invalid-request) | 400 | Mande `email`, `event` em minúsculas e até 50 campos em `properties`. |
+| [`email_contact_limit`](/errors#param-email-contact-limit) | 409 | A pessoa é nova e a conta já guarda 50 mil contatos: apague os que não usa. |
+| [`too_many_requests`](/errors#param-too-many-requests) | 429 | Mande até 10 eventos por segundo. |
+| [`email_event_limit`](/errors#param-email-event-limit) | 429 | Espere: são até 100 mil eventos em 24 horas. |
+
+Todos os códigos, com o formato do erro, em [Códigos de erro](/errors).

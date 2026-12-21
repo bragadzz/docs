@@ -1,6 +1,6 @@
 ---
 title: "Chaves de API"
-description: "Crie chaves com só as permissões que o script, o CI ou o agente de IA precisam: caixa por caixa, com modelos prontos (Leitura, Ler e escrever, Deploy, Só Blob, Tudo)."
+description: "Crie chaves com só as permissões que o script, o CI ou o agente de IA precisam: caixa por caixa, com modelos prontos (Leitura, Ler e escrever, Deploy, Só Blob, Só E-mail, Tudo)."
 icon: "key-round"
 ---
 
@@ -30,6 +30,7 @@ A chave de API deixa um script, o seu CI, a [CLI](/cli), os [SDKs](/sdk/javascri
 | **Ler e escrever** | Tudo, inclusive `files:read`, **menos** `projects:delete` e `databases:credentials` (marque à mão, se precisar) | Automação completa da conta |
 | **Deploy (CI/CD)** | `projects:read`, `projects:logs`, `projects:control`, `projects:deploy`, `deployments:read` e `deployments:write` | [GitHub Actions](/github-actions) e scripts de deploy |
 | **Só Blob** | `blob:read` e `blob:write` | O código do seu projeto, que guarda arquivos no [Blob](/hosting/blob) |
+| **Só E-mail** | `emails:send`, `email-contacts:write` e `email-events:send` | O código do seu projeto, que [envia e-mail](/hosting/email), põe contatos nas listas e manda os eventos das automações |
 | **Tudo** | Todas as caixas, com o aviso das perigosas | Só quando precisa mesmo |
 | **Personalizado** | O que você marcar | Um agente de IA que mexe nos arquivos, por exemplo: `files:read`, `files:write`, `projects:deploy` e `projects:logs` |
 
@@ -67,6 +68,9 @@ Os nomes são em inglês, `recurso:ação`, iguais na API (`requiredScope`), na 
 |  | `blob-rules:write` | Mudar as regras de pasta | Criar, mudar e tirar as regras de pasta do Blob. ⚠️ Cuidado: uma regra pode apagar arquivos antigos sozinha. |
 | **Domínios** | `domains:read` | Ver | Ver os domínios próprios. |
 |  | `domains:write` | Adicionar e tirar | Adicionar, verificar, mudar e tirar domínios próprios. |
+| **E-mail** | `emails:send` | Enviar | Enviar e-mails pelos domínios verificados da conta. Não permite ver os domínios nem os e-mails já enviados. |
+|  | `email-contacts:write` | Adicionar contatos | Criar e atualizar contatos e pôr nas listas, só de quem aceitou receber. Não permite ver os contatos, apagar ou reinscrever quem se descadastrou. |
+|  | `email-events:send` | Enviar eventos | Mandar eventos (como cadastro e compra) que começam as automações. Não permite ver ou mudar as automações. |
 | **Códigos de presente** | `gift-codes:redeem` | Resgatar | Ver a prévia e resgatar um código de presente na própria conta. Não permite pagar, cancelar ou ver a cobrança. |
 
 ## O que nunca passa pela chave

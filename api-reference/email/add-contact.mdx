@@ -1,0 +1,21 @@
+---
+title: "Adicionar um contato"
+openapi: "POST /email/contacts"
+description: "Crie ou atualize um contato pelo e-mail e ponha nas listas, pelo nome ou pelo id."
+---
+
+Use quando a pessoa se cadastra no seu site e aceita receber e-mails seus. A chave precisa da permissão `email-contacts:write` (no modelo **Só E-mail**).
+
+- O mesmo e-mail atualiza o contato: o nome só muda se vier no pedido, e os campos somam aos que ele já tem.
+- Quem se descadastrou não volta a uma lista por aqui.
+
+Veja [Contatos e listas](/email/contacts) e, para começar as automações, [Mandar um evento](/api-reference/email/send-event).
+
+## Erros comuns
+
+| Código | HTTP | O que fazer |
+| --- | --- | --- |
+| [`invalid_request`](/errors#param-invalid-request) | 400 | Confira o e-mail e os campos (até 50 em `properties`). |
+| [`email_contact_limit`](/errors#param-email-contact-limit) | 409 | Apague os contatos que não usa: a conta guarda até 50 mil. |
+
+Todos os códigos, com o formato do erro, em [Códigos de erro](/errors).

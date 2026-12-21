@@ -1,0 +1,51 @@
+---
+title: "Automações"
+description: "E-mails que saem sozinhos quando algo acontece no seu projeto, como um cadastro ou uma compra. Cube AI monta a sequência pela sua descrição."
+icon: "workflow"
+---
+
+Uma **automação** é uma sequência de passos que começa sozinha para cada contato: boas-vindas no cadastro, lembrete do carrinho, cupom para quem não comprou.
+
+## O que começa a automação
+
+- **Um evento que o seu código manda**, como `cadastro` ou `compra`. Veja [Eventos](/email/events).
+- **O contato entra numa lista**, pelo painel, pela planilha, pela API ou por outra automação.
+
+Toda automação pertence a uma **lista**: os e-mails dela vão só para quem está inscrito nessa lista, e o descadastro tira a pessoa dela. Escolha também o remetente (**De**) e se a mesma pessoa **passa uma vez só** ou **pode passar de novo** depois de alguns dias.
+
+## Passos
+
+| Passo | O que faz |
+| --- | --- |
+| **Enviar e-mail** | Manda um [modelo](/email/templates), com o assunto do modelo ou outro. Os campos do contato e do evento viram variáveis, como `{{nome}}` e `{{plano}}`. |
+| **Esperar** | Espera minutos, horas ou dias, até 90 dias. |
+| **Esperar evento** | Espera o contato mandar outro evento, como `compra`, por até 30 dias. Sem ele no prazo, a sequência para. |
+| **Continuar só se** | Confere uma condição. Se não bate, a sequência para para aquela pessoa. |
+| **Mudar o contato** | Põe numa lista, tira de uma lista ou grava um campo. |
+
+A condição pode ser:
+
+- **Não chegou o evento** ou **Chegou o evento**, contando só o que chegou depois de a pessoa entrar na automação. Exemplo: o cupom só para quem não comprou.
+- **Um campo do contato** ou **um campo do evento**: é igual a, não é, contém, está preenchido, está vazio, é maior que ou é menor que.
+
+Antes de cada envio, a Cube confere se a pessoa continua inscrita na lista e fora dos bloqueados; se não, o envio é pulado e a sequência segue.
+
+## Montar com Cube AI
+
+Em **E-mail › Automações**, escreva o que você quer na caixa **Montar com Cube AI**, como "Quando alguém se cadastrar, mande boas-vindas. Três dias depois, se não comprou, mande um cupom de 10%", e clique em **Montar**.
+
+- A automação sai como **rascunho**, com os passos e, se precisar, os modelos novos (também em rascunho). Nada é enviado até você ativar.
+- Conta 1 mensagem de Cube AI. Se não der para montar, a mensagem não conta.
+- Cube AI recebe só o que você escreveu e os nomes das suas listas, modelos e eventos, nunca os seus contatos.
+
+## Ativar, pausar e acompanhar
+
+- **Ativar** confere a lista, o remetente com o domínio verificado e pelo menos um passo de enviar e-mail.
+- Para mudar os passos, **pause** a automação. Quem está dentro espera no passo de agora e continua dele ao ativar de novo.
+- **Enviar teste para mim** manda o e-mail do passo escolhido para o e-mail da conta.
+- O editor mostra quantas pessoas estão em cada passo agora. A lista mostra **Dentro agora** e **Enviados em 30 dias**.
+- A Cube pausa a automação quando, depois de 50 envios, **4%** voltam ou **0,08%** são marcados como spam, ou quando o modelo ou o domínio do remetente sai. O motivo aparece embaixo da situação.
+
+Os e-mails das automações saem antes dos das campanhas, um por segundo, dentro do limite do dia, dos [e-mails extras](/email/extra-emails) e do teto da [conta nova](/hosting/email#conta-nova), e levam o mesmo [descadastro](/email/campaigns#descadastro) das campanhas.
+
+A conta tem até 20 automações, 10 ativas ao mesmo tempo, com até 20 passos cada e até 50 mil pessoas dentro.

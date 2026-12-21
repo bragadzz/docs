@@ -259,7 +259,7 @@ Mais em [Envie o código-fonte, não o compilado](/hosting/source-code).
 </ResponseField>
 
 <ResponseField name="missing_variables" type="HTTP 409">
-  O projeto veio de um [template](/hosting/templates) e ainda não tem uma variável obrigatória dele, como o `DISCORD_TOKEN`. Traz `missingVariables` com os nomes. Vale ao iniciar, reiniciar e voltar uma versão com `shouldStart`; parar continua liberado.
+  O projeto veio de um [template](/hosting/templates) e ainda não tem uma variável obrigatória dele, como o `DISCORD_TOKEN`. Traz `missingVariables` com os nomes. Vale ao iniciar, reiniciar e voltar uma versão com `shouldStart`; parar continua liberado. No E-mail, o [envio com modelo](/email/templates#enviar-com-o-modelo) responde `400 missing_variables` quando falta o valor de uma variável do modelo em `variables`, com os nomes na mensagem.
 
   **O que fazer:** Defina o valor em [Definir variáveis](/api-reference/projects/set-variables) (no painel, na aba **Projeto** ou em **Configurações › Variáveis de ambiente**) e inicie de novo. Veja [Como pegar o token do bot](/hosting/templates#como-pegar-o-token-do-bot).
 </ResponseField>
@@ -820,6 +820,76 @@ Veja [Avisos por e-mail](/hosting/alerts).
   Os avisos por e-mail são dos planos pagos, então não dá para ligar no Free.
 
   **O que fazer:** No Free, acompanhe o projeto pela aba Logs. Veja os [planos](/account/plans).
+</ResponseField>
+
+## E-mail
+
+Veja [E-mail](/hosting/email), [Contatos e listas](/email/contacts) e [Eventos](/email/events).
+
+<ResponseField name="email_not_in_plan" type="HTTP 403">
+  O E-mail é dos planos pagos: o Free não envia.
+
+  **O que fazer:** Assine um plano pago. Veja os [planos](/account/plans).
+</ResponseField>
+
+<ResponseField name="email_unavailable" type="HTTP 503">
+  O E-mail não está disponível para a conta, ou o envio não respondeu. Nada contou no limite.
+
+  **O que fazer:** Tente de novo em instantes.
+</ResponseField>
+
+<ResponseField name="email_domain_not_verified" type="HTTP 403">
+  O domínio do remetente (`from`) não está verificado na conta.
+
+  **O que fazer:** Crie os registros que o painel mostra em **E-mail › Domínios** e espere a verificação. Veja [Verificar o domínio](/hosting/email#verificar-o-domínio).
+</ResponseField>
+
+<ResponseField name="email_paused" type="HTTP 403">
+  O envio da conta está pausado, porque muitos e-mails voltaram ou foram marcados como spam.
+
+  **O que fazer:** Fale com a gente no Suporte. Veja [Para o envio não ser pausado](/hosting/email#para-o-envio-não-ser-pausado).
+</ResponseField>
+
+<ResponseField name="email_quota_exceeded" type="HTTP 429">
+  O envio passa do limite de e-mails do dia do plano, e não há [e-mails extras](/email/extra-emails) suficientes.
+
+  **O que fazer:** Espere a meia-noite (horário de Brasília), compre e-mails extras ou mude de plano.
+</ResponseField>
+
+<ResponseField name="email_hourly_limit" type="HTTP 429">
+  A conta nova passou do teto de e-mails por hora (50, depois 200). Traz o `Retry-After`.
+
+  **O que fazer:** Espere o tempo do `Retry-After`. O teto sobe sozinho conforme os envios forem entregues sem voltar. Veja [Conta nova](/hosting/email#conta-nova).
+</ResponseField>
+
+<ResponseField name="recipient_blocked" type="HTTP 422">
+  Um dos endereços já voltou ou marcou um e-mail seu como spam, e está bloqueado para a sua conta.
+
+  **O que fazer:** Tire o endereço da lista e envie de novo.
+</ResponseField>
+
+<ResponseField name="email_rejected" type="HTTP 422">
+  O e-mail foi recusado antes de sair e não contou no limite.
+
+  **O que fazer:** Confira os endereços e o conteúdo.
+</ResponseField>
+
+<ResponseField name="email_template_not_found" type="HTTP 404">
+  Não há modelo publicado com o nome mandado em `template`.
+
+  **O que fazer:** Confira o nome em **E-mail › Modelos** e publique o modelo. Veja [Modelos](/email/templates).
+</ResponseField>
+
+<ResponseField name="email_contact_limit" type="HTTP 409">
+  A conta já guarda 50 mil contatos.
+
+  **O que fazer:** Apague os contatos que não usa em **E-mail › Contatos**.
+</ResponseField>
+
+<ResponseField name="email_event_limit" type="HTTP 429">
+  A conta mandou 100 mil eventos nas últimas 24 horas.
+
+  **O que fazer:** Espere: os próximos entram conforme as 24 horas andam. Veja [Eventos](/email/events).
 </ResponseField>
 
 ## Códigos de presente

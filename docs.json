@@ -319,6 +319,14 @@
                 ]
               },
               {
+                "group": "E-mail",
+                "pages": [
+                  "api-reference/email/send",
+                  "api-reference/email/add-contact",
+                  "api-reference/email/send-event"
+                ]
+              },
+              {
                 "group": "Avisos",
                 "pages": [
                   "api-reference/projects/alerts"

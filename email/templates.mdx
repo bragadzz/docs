@@ -1,0 +1,82 @@
+---
+title: "Modelos"
+description: "Monte o e-mail uma vez, em blocos ou com o seu HTML, e envie pela API só com o nome do modelo e os valores das variáveis."
+icon: "layout-template"
+---
+
+Um **modelo** guarda o assunto, o remetente e o corpo de um e-mail, como o do código de login ou o do recibo. O seu código manda só o nome do modelo e os valores que mudam a cada envio.
+
+## Criar um modelo
+
+<Steps>
+  <Step title="Abra a aba Modelos">
+    Em **E-mail › Modelos**, clique em **Novo modelo** ou comece por um pronto: **Código de login**, **Recibo do pedido**, **Redefinir senha** ou **Boas-vindas**.
+  </Step>
+  <Step title="Monte o e-mail">
+    Arraste os blocos para o e-mail: **Título**, **Texto**, **Botão**, **Imagem**, **Código**, **Divisória** e **Espaço**. Escolha a cor do botão, a logo e o rodapé. Quem prefere escrever o próprio HTML clica em **HTML** e cola o código.
+  </Step>
+  <Step title="Publique">
+    O editor salva sozinho. Clique em **Publicar** para a API passar a enviar a versão nova: até lá, vale a última publicada.
+  </Step>
+</Steps>
+
+- A prévia mostra o e-mail no computador e no celular.
+- **Enviar teste** manda o e-mail para você e conta no limite do dia.
+- Os links do botão e da imagem começam com `https://`, ou são uma variável, como `{{link}}`.
+- A conta tem até 50 modelos. O nome do modelo (`codigo-de-login`) é o que vai na API.
+
+## Variáveis
+
+Escreva `{{nome}}`, `{{codigo}}` ou outro nome entre chaves em qualquer texto, no assunto ou num link. Cada envio troca a variável pelo valor que você mandar. No HTML, o valor sempre entra como texto: um `<b>` mandado na variável aparece escrito, e não vira negrito.
+
+## Enviar com o modelo
+
+Mande `template` com o nome do modelo e `variables` com os valores, no lugar de `subject`, `html` e `text`:
+
+<CodeGroup>
+
+```javascript Node.js
+await fetch('https://app.cubehosting.com.br/api/emails', {
+  method: 'POST',
+  headers: {
+    authorization: `Bearer ${process.env.CUBE_API_KEY}`,
+    'content-type': 'application/json',
+  },
+  body: JSON.stringify({
+    to: 'cliente@exemplo.com',
+    template: 'codigo-de-login',
+    variables: { nome: 'Carla', codigo: '482913' },
+  }),
+});
+```
+
+```python Python
+import os
+import requests
+
+requests.post(
+    "https://app.cubehosting.com.br/api/emails",
+    headers={"Authorization": f"Bearer {os.environ['CUBE_API_KEY']}"},
+    json={
+        "to": "cliente@exemplo.com",
+        "template": "codigo-de-login",
+        "variables": {"nome": "Carla", "codigo": "482913"},
+    },
+    timeout=20,
+)
+```
+
+```bash cURL
+curl https://app.cubehosting.com.br/api/emails \
+  -H "Authorization: Bearer $CUBE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"to":"cliente@exemplo.com","template":"codigo-de-login","variables":{"nome":"Carla","codigo":"482913"}}'
+```
+
+</CodeGroup>
+
+- Sem `from`, vale o remetente do modelo. O domínio dele precisa estar verificado.
+- Faltou o valor de uma variável do modelo: `400 missing_variables`, com os nomes que faltam.
+- Nome errado ou modelo nunca publicado: `404 email_template_not_found`.
+
+O mesmo modelo serve para as [campanhas](/email/campaigns) e as [automações](/email/automations), que trocam as variáveis pelos dados de cada contato.

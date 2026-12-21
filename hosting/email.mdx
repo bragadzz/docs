@@ -1,12 +1,14 @@
 ---
 title: "E-mail"
-description: "Envie código de login, recibo e aviso do seu projeto pela API, com o seu domínio no remetente, e veja o que foi entregue."
+description: "Envie código de login, recibo e aviso do seu projeto pela API, com o seu domínio no remetente, receba nas caixas de entrada, mande campanhas e automações, e veja o que foi entregue."
 icon: "mail"
 ---
 
 O **E-mail** envia as mensagens do seu projeto, como código de login, recibo e aviso de pedido, com o **seu domínio no remetente**. O projeto faz um pedido para a API, e o painel mostra se o e-mail foi entregue, voltou ou foi marcado como spam.
 
 O envio direto por SMTP (portas 25, 465 e 587) continua bloqueado em todos os projetos: use esta API.
+
+Além do envio, o E-mail tem [modelos](/email/templates) com editor visual, [caixas de entrada](/email/inboxes) no seu domínio, [contatos e listas](/email/contacts), [campanhas](/email/campaigns), [automações](/email/automations) que começam com os [eventos](/email/events) do seu código, e [e-mails extras](/email/extra-emails) para quando o limite do dia não basta.
 
 ## Planos e limites
 
@@ -24,7 +26,21 @@ O envio direto por SMTP (portas 25, 465 e 587) continua bloqueado em todos os pr
 - O limite volta a zero à meia-noite, no horário de Brasília.
 - Um e-mail vai para até 50 endereços, e a conta faz até 60 envios por minuto.
 - O e-mail que a Cube recusa não conta no limite.
+- Passou do limite do dia? Os [e-mails extras](/email/extra-emails) continuam o envio.
 - Anexos ainda não são aceitos. Guarde o arquivo no [Blob](/hosting/blob) e mande o link.
+
+### Conta nova
+
+Nas primeiras semanas, a conta envia no máximo por hora, contando os últimos 60 minutos e tudo o que sai (API, Caixas, campanhas, automações e testes):
+
+| Quando | Por hora |
+| --- | --- |
+| Do primeiro envio até 200 e-mails entregues | 50 |
+| De 200 entregues até sair de conta nova | 200 |
+| 14 dias desde o primeiro envio e 1.000 entregues | Sem teto por hora: só o limite do dia |
+
+- O teto sobe sozinho. Se muitos e-mails voltam ou são marcados como spam (metade do ponto de pausa: 2% e 0,04%), ele desce um degrau.
+- Na API, passou do teto: `429 email_hourly_limit`, com o `Retry-After`. As campanhas e as automações esperam a hora abrir e continuam sozinhas.
 
 ## Verificar o domínio
 
@@ -44,7 +60,7 @@ Os registros não mudam o e-mail que você já usa nesse domínio. A conta tem a
 
 ## Enviar
 
-Em **Chaves de API**, crie uma chave pelo modelo **Só E-mail**, que envia e não faz mais nada, e guarde-a numa [variável de ambiente](/hosting/environment-variables) do projeto, como `CUBE_API_KEY`.
+Em **Chaves de API**, crie uma chave pelo modelo **Só E-mail**, que envia, adiciona contatos e manda eventos, e não faz mais nada, e guarde-a numa [variável de ambiente](/hosting/environment-variables) do projeto, como `CUBE_API_KEY`.
 
 <CodeGroup>
 
@@ -178,6 +194,7 @@ A resposta traz o `id` do e-mail: `{ "id": "01JFJ3…" }`.
 | `cc`, `bcc` | Cópia e cópia oculta: um endereço ou uma lista. |
 | `replyTo` | Para onde vai a resposta, se não for o remetente. |
 | `headers` | Cabeçalhos extras: os que começam com `X-`, `List-Unsubscribe`, `References` e `In-Reply-To`. |
+| `template`, `variables` | O nome de um [modelo](/email/templates) publicado e os valores das variáveis dele, no lugar de `subject`, `html` e `text`. |
 
 ### Não enviar duas vezes
 
@@ -198,7 +215,8 @@ Os provedores de e-mail bloqueiam quem manda mensagem que ninguém pediu, e isso
 
 - O endereço que não existe, ou que marcou um e-mail seu como spam, fica **bloqueado** para a sua conta.
 - A partir de 100 envios em 30 dias, a conta com **4%** de e-mails para endereço que não existe, ou **0,08%** marcados como spam (a partir de 3), tem o envio **pausado**. Fale com a gente no Suporte para voltar.
-- Propaganda, lista comprada e mensagem que finge ser de outra empresa não são permitidas. Veja a [Política de Uso Aceitável](https://app.cubehosting.com.br/acceptable-use).
+- Uma [campanha](/email/campaigns) ou uma [automação](/email/automations) com 4% de volta ou 0,08% de spam, depois de 50 envios, para sozinha antes de a conta ser pausada.
+- Mandar para quem não aceitou receber, lista comprada ou copiada e mensagem que finge ser de outra empresa não são permitidos. Veja a [Política de Uso Aceitável](https://app.cubehosting.com.br/acceptable-use).
 
 ## Erros
 
@@ -208,6 +226,9 @@ Os provedores de e-mail bloqueiam quem manda mensagem que ninguém pediu, e isso
 | `email_domain_not_verified` (403) | Verifique o domínio do `from` em **E-mail › Domínios**. |
 | `email_quota_exceeded` (429) | O envio passa do limite do dia. Espere a meia-noite ou mude de plano. |
 | `too_many_requests` (429) | Passou de 60 envios por minuto. Espere o tempo do `Retry-After`. |
+| `email_hourly_limit` (429) | A conta nova passou do teto por hora. Espere o tempo do `Retry-After`. |
+| `email_template_not_found` (404) | Não há modelo publicado com esse nome. Confira em **E-mail › Modelos**. |
+| `missing_variables` (400) | Faltou o valor de uma variável do modelo em `variables`. |
 | `recipient_blocked` (422) | Um dos endereços está bloqueado. Tire-o da lista e envie de novo. |
 | `email_rejected` (422) | O e-mail foi recusado. Confira os endereços e o conteúdo. |
 | `email_paused` (403) | O envio da conta está pausado. Fale com o Suporte. |

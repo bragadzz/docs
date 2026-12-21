@@ -1,0 +1,44 @@
+---
+title: "Campanhas e descadastro"
+description: "Mande um e-mail para uma lista inteira, agora ou na hora marcada, com o descadastro pronto em todo e-mail."
+icon: "megaphone"
+---
+
+Uma **campanha** manda um [modelo](/email/templates) para todos os inscritos de uma [lista](/email/contacts), cada um com os próprios dados nas variáveis.
+
+## Montar e enviar
+
+<Steps>
+  <Step title="Crie a campanha">
+    Em **E-mail › Campanhas**, clique em **+ Nova campanha**.
+  </Step>
+  <Step title="Preencha">
+    Escolha a lista em **Para**, o remetente em **De** (o domínio precisa estar verificado), o **Assunto** e o modelo em **Conteúdo**. A prévia ao lado mostra o e-mail com os dados do primeiro inscrito, e o aviso embaixo diz quantos cabem hoje na sua cota.
+  </Step>
+  <Step title="Teste e envie">
+    **Enviar teste para mim** manda o e-mail para o e-mail da conta. **Enviar agora** começa o envio; **Agendar** marca o dia e a hora (horário de Brasília, até 90 dias). Até a hora marcada, dá para mudar a campanha ou cancelar.
+  </Step>
+</Steps>
+
+- Quem recebe é decidido quando o envio começa: os inscritos da lista naquela hora, fora quem saiu de tudo e os endereços bloqueados. Quem entrar na lista depois fica de fora.
+- O assunto pode ter variáveis, como `{{nome}}`. O conteúdo é o modelo como estava ao começar.
+- A conta guarda até 1.000 campanhas.
+
+## Como os e-mails saem
+
+- Um por segundo, cada um para uma pessoa.
+- Primeiro sai o que cabe no limite do dia e nos [e-mails extras](/email/extra-emails). O resto espera a meia-noite e continua sozinho.
+- Na [conta nova](/hosting/email#conta-nova), o teto por hora também segura o envio, que continua quando a hora abre.
+- **Cancelar envio** para na hora: quem ainda não recebeu não recebe mais.
+- A campanha para sozinha quando, depois de 50 envios, **4%** voltam ou **0,08%** são marcados como spam. A conta inteira só é pausada pela regra de [Para o envio não ser pausado](/hosting/email#para-o-envio-não-ser-pausado).
+
+Na lista de campanhas, **Enviados** mostra o andamento (512 de 830), **Entregues** a taxa de entrega e **Descadastros** quantos saíram por aquela campanha. Os avisos de entrega ficam 30 dias.
+
+## Descadastro
+
+Todo e-mail de campanha leva, no rodapé, o porquê de a pessoa receber e os links **Descadastrar** e **Escolher o que recebo**. Ele leva também o cabeçalho de descadastro em um clique, que o Gmail e outros mostram ao lado do remetente. Você não consegue tirar nada disso.
+
+- **Descadastrar** abre uma página com a sua marca, sem login: a pessoa sai da lista da campanha e pode marcar as outras listas que quer continuar recebendo, ou **Não quero receber nada**.
+- **Escolher o que recebo** abre a mesma página sem tirar a pessoa de nada.
+- Quem sai não recebe mais daquela lista, nem por campanha nem por [automação](/email/automations), até se inscrever de novo pela própria página.
+- O contato aparece como **Descadastrado** em **E-mail › Contatos**.

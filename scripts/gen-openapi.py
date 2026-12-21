@@ -4779,6 +4779,143 @@ paths["/projects/{id}"]["delete"] = {
     },
 }
 
+# E-mail (cube-hosting#141): envio, contatos e eventos pela chave. O resto (domínios, modelos, caixas,
+# campanhas e automações) é só pelo painel.
+EMAIL_SEND_BODY = {
+    "required": True,
+    "content": {"application/json": {"schema": {
+        "type": "object",
+        "required": ["to"],
+        "properties": {
+            "from": {"type": "string", "description": "O remetente, com ou sem nome: `oi@loja.com.br` ou `Minha Loja <oi@loja.com.br>`. O domínio precisa estar verificado na conta. Com `template`, vale o do modelo se faltar."},
+            "to": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}, "maxItems": 50}], "description": "Um endereço ou uma lista. `to`, `cc` e `bcc` juntos vão até 50."},
+            "cc": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
+            "bcc": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
+            "subject": {"type": "string", "maxLength": 500},
+            "html": {"type": "string"},
+            "text": {"type": "string"},
+            "replyTo": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
+            "headers": {"type": "object", "additionalProperties": {"type": "string"}, "description": "Os que começam com `X-`, `List-Unsubscribe`, `References` e `In-Reply-To`."},
+            "template": {"type": "string", "description": "O nome de um modelo publicado, como `codigo-de-login`, no lugar de `subject`, `html` e `text`."},
+            "variables": {"type": "object", "additionalProperties": {"type": "string"}, "description": "Os valores das variáveis do modelo."},
+        },
+    }, "example": {"to": "cliente@exemplo.com", "template": "codigo-de-login", "variables": {"nome": "Carla", "codigo": "482913"}}}},
+}
+paths["/emails"] = {
+    "post": {
+        "operationId": "sendEmail",
+        "summary": "Enviar um e-mail",
+        "description": "Envia com o seu domínio no remetente, com o conteúdo no pedido ou com um [modelo](/email/templates). Conta no limite do dia do plano (cada destinatário conta um) e, depois dele, nos [e-mails extras](/email/extra-emails). Mande o cabeçalho `Idempotency-Key` para não enviar duas vezes. Veja [E-mail](/hosting/email).",
+        "tags": ["E-mail"],
+        "parameters": [{"name": "Idempotency-Key", "in": "header", "required": False, "schema": {"type": "string", "maxLength": 256}, "description": "Um texto só daquele e-mail. O pedido repetido devolve o `id` do primeiro, sem enviar de novo."}],
+        "requestBody": EMAIL_SEND_BODY,
+        "x-codeSamples": samples(
+            f"curl -X POST {BASE}/emails \\\n  {KEY_H} \\\n  -H \"Content-Type: application/json\" \\\n"
+            "  -d '{\"from\":\"Minha Loja <oi@loja.com.br>\",\"to\":\"cliente@exemplo.com\",\"subject\":\"Seu código é 482913\",\"html\":\"<p>482913</p>\"}'",
+            "const res = await fetch(`${API}/emails`, {\n  method: 'POST',\n  headers: { ...headers, 'Content-Type': 'application/json' },\n"
+            "  body: JSON.stringify({\n    to: 'cliente@exemplo.com',\n    template: 'codigo-de-login',\n    variables: { nome: 'Carla', codigo: '482913' },\n  }),\n});\nconst { id } = await res.json();",
+            "r = requests.post(\n    f\"{API}/emails\",\n    headers=headers,\n"
+            "    json={\"to\": \"cliente@exemplo.com\", \"template\": \"codigo-de-login\", \"variables\": {\"nome\": \"Carla\", \"codigo\": \"482913\"}},\n    timeout=20,\n)\nr.raise_for_status()\nprint(r.json()[\"id\"])",
+        ),
+        "responses": {
+            "200": {"description": "Aceito para envio.", "content": {"application/json": {"schema": {"type": "object", "required": ["id"], "properties": {"id": {"type": "string"}}}, "example": {"id": "01JFJ3K8Q4M2Z9X7V5T1N6P0RB"}}}},
+            "400": resp("Campo errado ou variável do modelo faltando.", [
+                ("invalid_request", err("invalid_request", "Confira o campo to. Mande from, to (até 50 endereços), subject e html ou text, ou o nome de um template.")),
+                ("missing_variables", err("missing_variables", "Mande o valor de codigo em variables.")),
+            ]),
+            "401": R401,
+            "403": resp("Plano sem e-mail, domínio não verificado ou envio pausado.", [
+                ("email_not_in_plan", err("email_not_in_plan", "O E-mail é dos planos pagos. Veja em Plano e cobrança.")),
+                ("email_domain_not_verified", err("email_domain_not_verified", "O domínio loja.com.br não está verificado nesta conta. Veja os registros em E-mail › Domínios.")),
+                ("email_paused", err("email_paused", "O envio de e-mails desta conta está parado, porque muitos voltaram ou foram marcados como spam. Fale com a gente no Suporte.")),
+            ]),
+            "404": resp("O modelo não existe ou nunca foi publicado.", [("email_template_not_found", err("email_template_not_found", "Não há modelo publicado com o nome codigo-de-login. Confira em E-mail › Modelos."))]),
+            "422": resp("Endereço bloqueado ou e-mail recusado.", [
+                ("recipient_blocked", err("recipient_blocked", "Este endereço já voltou ou marcou um e-mail seu como spam: x@exemplo.com. Tire da lista e envie de novo.")),
+                ("email_rejected", err("email_rejected", "O e-mail foi recusado antes de sair. Confira os endereços e o conteúdo.")),
+            ]),
+            "429": resp("Limite do dia, teto por hora da conta nova ou 60 envios por minuto. Traz o `Retry-After` quando é por tempo.", [
+                ("email_quota_exceeded", err("email_quota_exceeded", "Este envio passa dos 100 e-mails por dia do plano Block. A cota volta à meia-noite, no horário de Brasília.")),
+                ("email_hourly_limit", err("email_hourly_limit", "Conta nova envia até 50 e-mails por hora. O teto sobe sozinho conforme os envios forem entregues sem voltar. Tente de novo em 12 minutos.")),
+                ("too_many_requests", err("too_many_requests", "São até 60 envios por minuto. Espere um pouco e tente de novo.")),
+            ]),
+            "503": resp("O envio não respondeu. Nada contou no limite.", [("email_unavailable", err("email_unavailable", "O envio não respondeu agora. Nada foi cobrado da cota: tente de novo em instantes."))]),
+        },
+    },
+}
+EMAIL_CONTACT_OUT = {"type": "object", "required": ["id", "isNew"], "properties": {"id": {"type": "string", "description": "ID do contato."}, "isNew": {"type": "boolean", "description": "`true` quando o contato foi criado agora."}}}
+paths["/email/contacts"] = {
+    "post": {
+        "operationId": "upsertEmailContact",
+        "summary": "Adicionar um contato",
+        "description": "Cria ou atualiza o contato pelo e-mail e põe nas listas (pelo nome ou pelo id). Só de quem aceitou receber e-mails seus. Quem se descadastrou não volta a uma lista por aqui. Veja [Contatos e listas](/email/contacts).",
+        "tags": ["E-mail"],
+        "requestBody": {"required": True, "content": {"application/json": {"schema": {
+            "type": "object",
+            "required": ["email"],
+            "properties": {
+                "email": {"type": "string"},
+                "firstName": {"type": "string", "maxLength": 100},
+                "lastName": {"type": "string", "maxLength": 100},
+                "properties": {"type": "object", "maxProperties": 50, "additionalProperties": {"oneOf": [{"type": "string", "maxLength": 500}, {"type": "number"}, {"type": "boolean"}]}, "description": "Campos do contato, que viram variáveis dos modelos. Somam aos que ele já tem."},
+                "listIds": {"type": "array", "maxItems": 50, "items": {"type": "string"}, "description": "As listas, pelo nome ou pelo id."},
+            },
+        }, "example": {"email": "carla@exemplo.com", "firstName": "Carla", "properties": {"cidade": "Recife"}, "listIds": ["Novidades"]}}}},
+        "x-codeSamples": samples(
+            f"curl -X POST {BASE}/email/contacts \\\n  {KEY_H} \\\n  -H \"Content-Type: application/json\" \\\n"
+            "  -d '{\"email\":\"carla@exemplo.com\",\"firstName\":\"Carla\",\"listIds\":[\"Novidades\"]}'",
+            "const res = await fetch(`${API}/email/contacts`, {\n  method: 'POST',\n  headers: { ...headers, 'Content-Type': 'application/json' },\n"
+            "  body: JSON.stringify({ email: 'carla@exemplo.com', firstName: 'Carla', listIds: ['Novidades'] }),\n});\nconst { id, isNew } = await res.json();",
+            "r = requests.post(\n    f\"{API}/email/contacts\",\n    headers=headers,\n"
+            "    json={\"email\": \"carla@exemplo.com\", \"firstName\": \"Carla\", \"listIds\": [\"Novidades\"]},\n    timeout=20,\n)\nr.raise_for_status()\nprint(r.json()[\"isNew\"])",
+        ),
+        "responses": {
+            "200": {"description": "O contato já existia e foi atualizado.", "content": {"application/json": {"schema": EMAIL_CONTACT_OUT, "example": {"id": "01JFJ3K8Q4M2Z9X7V5T1N6P0RB", "isNew": False}}}},
+            "201": {"description": "Contato novo.", "content": {"application/json": {"schema": EMAIL_CONTACT_OUT, "example": {"id": "01JFJ3K8Q4M2Z9X7V5T1N6P0RB", "isNew": True}}}},
+            "400": resp("E-mail ou campos errados.", [("invalid_request", err("invalid_request", "Confira o e-mail do contato."))]),
+            "401": R401,
+            "409": resp("A conta já guarda 50 mil contatos.", [("email_contact_limit", err("email_contact_limit", "A conta guarda até 50.000 contatos. Apague os que não usa para entrar mais."))]),
+            "429": R429,
+        },
+    },
+}
+paths["/email/events"] = {
+    "post": {
+        "operationId": "sendEmailEvent",
+        "summary": "Mandar um evento",
+        "description": "Avisa que algo aconteceu com uma pessoa, como `cadastro` ou `compra`: começa as [automações](/email/automations) desse evento e solta quem esperava por ele. A pessoa que ainda não é contato entra sem lista. Até 10 eventos por segundo e 100 mil em 24 horas. Veja [Eventos](/email/events).",
+        "tags": ["E-mail"],
+        "requestBody": {"required": True, "content": {"application/json": {"schema": {
+            "type": "object",
+            "required": ["email", "event"],
+            "properties": {
+                "email": {"type": "string"},
+                "event": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$", "description": "Em minúsculas, como `cadastro`."},
+                "properties": {"type": "object", "maxProperties": 50, "additionalProperties": {"oneOf": [{"type": "string", "maxLength": 500}, {"type": "number"}, {"type": "boolean"}]}, "description": "Campos do evento, que viram variáveis nos e-mails da automação e entram nas condições."},
+            },
+        }, "example": {"email": "carla@exemplo.com", "event": "compra", "properties": {"pedido": "1042", "valor": 189.9}}}}},
+        "x-codeSamples": samples(
+            f"curl -X POST {BASE}/email/events \\\n  {KEY_H} \\\n  -H \"Content-Type: application/json\" \\\n"
+            "  -d '{\"email\":\"carla@exemplo.com\",\"event\":\"compra\",\"properties\":{\"pedido\":\"1042\"}}'",
+            "await fetch(`${API}/email/events`, {\n  method: 'POST',\n  headers: { ...headers, 'Content-Type': 'application/json' },\n"
+            "  body: JSON.stringify({ email: 'carla@exemplo.com', event: 'compra', properties: { pedido: '1042' } }),\n});",
+            "r = requests.post(\n    f\"{API}/email/events\",\n    headers=headers,\n"
+            "    json={\"email\": \"carla@exemplo.com\", \"event\": \"compra\", \"properties\": {\"pedido\": \"1042\"}},\n    timeout=20,\n)\nr.raise_for_status()",
+        ),
+        "responses": {
+            "201": {"description": "Evento recebido.", "content": {"application/json": {"schema": {"type": "object", "required": ["id"], "properties": {"id": {"type": "string", "description": "ID do evento."}}}, "example": {"id": "01JFJ3K8Q4M2Z9X7V5T1N6P0RB"}}}},
+            "400": resp("E-mail, nome do evento ou campos errados.", [("invalid_request", err("invalid_request", "Mande email, event (minúsculas, como cadastro ou compra) e, se quiser, properties (até 50 campos)."))]),
+            "401": R401,
+            "409": resp("A conta já guarda 50 mil contatos e a pessoa é nova.", [("email_contact_limit", err("email_contact_limit", "A conta guarda até 50.000 contatos."))]),
+            "429": resp("Mais de 10 por segundo ou 100 mil em 24 horas.", [
+                ("too_many_requests", err("too_many_requests", "São até 10 eventos por segundo.")),
+                ("email_event_limit", err("email_event_limit", "São até 100.000 eventos em 24 horas.")),
+            ]),
+        },
+    },
+}
+
+
 # Permissões por caixa (cube-hosting#91): cada rota pede um escopo. O `security` de cada operação
 # diz qual (OpenAPI 3.1 aceita a lista de papéis em qualquer esquema) e o 403 traz o exemplo do
 # `insufficient_scope` com ele. A lista é a mesma do `api-keys.test.ts` do cube-hosting.
@@ -4860,6 +4997,9 @@ SCOPES = {
     "PATCH /projects/{id}/domains/{domainId}": "domains:write",
     "DELETE /projects/{id}/domains/{domainId}": "domains:write",
     "POST /projects/{id}/domains/{domainId}/verify": "domains:write",
+    "POST /emails": "emails:send",
+    "POST /email/contacts": "email-contacts:write",
+    "POST /email/events": "email-events:send",
 }
 SCOPE_TITLES = {
     "projects:read": "Projetos · ver", "projects:logs": "Projetos · ler logs", "projects:control": "Projetos · iniciar e parar",
@@ -4871,6 +5011,8 @@ SCOPE_TITLES = {
     "databases:write": "Bancos de dados · criar, iniciar e parar", "blob:read": "Blob · ver e baixar", "blob:write": "Blob · enviar e apagar",
     "blob-rules:read": "Blob · ver as regras de pasta", "blob-rules:write": "Blob · mudar as regras de pasta", "domains:read": "Domínios · ver",
     "domains:write": "Domínios · adicionar e tirar", "gift-codes:redeem": "Códigos de presente · resgatar",
+    "emails:send": "E-mail · enviar", "email-contacts:write": "E-mail · adicionar contatos",
+    "email-events:send": "E-mail · enviar eventos",
 }
 
 
@@ -4922,7 +5064,7 @@ spec = {
     "info": {
         "title": "API da Cube Hosting",
         "version": "1.0.0",
-        "description": "Hospede bots de Discord, sites e APIs em Node.js e Python: envie o .zip, inicie, pare, reinicie, leia logs e métricas, veja a análise das visitas dos sites, cuide das variáveis de ambiente, faça e baixe backups, volte para uma versão anterior, crie bancos de dados (PostgreSQL, MySQL, MongoDB e Redis), guarde arquivos privados no Blob, use um domínio seu nos sites e veja o uso do plano. Para agentes de IA, o servidor MCP da conta (`POST https://app.cubehosting.com.br/api/mcp`, JSON-RPC, com a mesma chave) está em https://docs.cubehosting.com.br/account-mcp.",
+        "description": "Hospede bots de Discord, sites e APIs em Node.js e Python: envie o .zip, inicie, pare, reinicie, leia logs e métricas, veja a análise das visitas dos sites, cuide das variáveis de ambiente, faça e baixe backups, volte para uma versão anterior, crie bancos de dados (PostgreSQL, MySQL, MongoDB e Redis), guarde arquivos privados no Blob, use um domínio seu nos sites, envie e-mail com o seu domínio, ponha contatos nas listas, mande os eventos das automações e veja o uso do plano. Para agentes de IA, o servidor MCP da conta (`POST https://app.cubehosting.com.br/api/mcp`, JSON-RPC, com a mesma chave) está em https://docs.cubehosting.com.br/account-mcp.",
         "contact": {"name": "Cube Hosting", "url": "https://discord.gg/pv6D9tUsDV"},
     },
     "servers": [{"url": BASE}],
@@ -4941,6 +5083,7 @@ spec = {
         {"name": "Domínios"},
         {"name": "Templates"},
         {"name": "Avisos"},
+        {"name": "E-mail"},
         {"name": "Conta"},
     ],
     "paths": paths,

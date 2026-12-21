@@ -1,0 +1,84 @@
+---
+title: "Contatos e listas"
+description: "Guarde quem aceitou receber e-mails seus, separe em listas e adicione pelo painel, por planilha ou pelo código do seu projeto."
+icon: "users"
+---
+
+Os **contatos** são as pessoas que aceitaram receber e-mails seus. As **listas** separam esses contatos por assunto, como **Novidades** ou **Pedidos e entregas**, e as [campanhas](/email/campaigns) e as [automações](/email/automations) vão para uma lista.
+
+<Warning>
+  Só entra quem aceitou receber de você. Lista comprada, alugada ou copiada não é permitida. Veja a [Política de Uso Aceitável](https://app.cubehosting.com.br/acceptable-use).
+</Warning>
+
+## Listas
+
+Em **E-mail › Contatos**, clique em **+ Nova lista**. O nome e a descrição aparecem na página de descadastro, para a pessoa escolher o que continua recebendo. A conta tem até 50 listas.
+
+## Adicionar contatos
+
+- **Um por um:** **+ Contato**, com o e-mail, o nome e as listas.
+- **Planilha:** **Importar CSV**. A primeira linha diz as colunas: `email`, `nome` e `sobrenome` (ou `first_name` e `last_name`). As outras colunas viram campos do contato e variáveis dos modelos, como `{{cidade}}`. Aceita vírgula ou ponto e vírgula, até 5 MB e 10 mil linhas por planilha. Marque a caixa que confirma que essas pessoas aceitaram receber.
+- **Pelo seu código:** a API abaixo, quando a pessoa se cadastra no seu site.
+
+O mesmo e-mail repetido só atualiza o contato. Quem se descadastrou **não volta** à lista por importação nem pela API: só a própria pessoa se inscreve de novo, pelo link dos e-mails. A conta guarda até 50 mil contatos.
+
+## Pela API
+
+`POST /email/contacts` com uma chave que tenha a permissão **E-mail · adicionar contatos** (`email-contacts:write`, no modelo **Só E-mail**):
+
+<CodeGroup>
+
+```javascript Node.js
+await fetch('https://app.cubehosting.com.br/api/email/contacts', {
+  method: 'POST',
+  headers: {
+    authorization: `Bearer ${process.env.CUBE_API_KEY}`,
+    'content-type': 'application/json',
+  },
+  body: JSON.stringify({
+    email: 'carla@exemplo.com',
+    firstName: 'Carla',
+    properties: { cidade: 'Recife', plano: 'anual' },
+    listIds: ['Novidades'],
+  }),
+});
+```
+
+```python Python
+import os
+import requests
+
+requests.post(
+    "https://app.cubehosting.com.br/api/email/contacts",
+    headers={"Authorization": f"Bearer {os.environ['CUBE_API_KEY']}"},
+    json={
+        "email": "carla@exemplo.com",
+        "firstName": "Carla",
+        "properties": {"cidade": "Recife", "plano": "anual"},
+        "listIds": ["Novidades"],
+    },
+    timeout=20,
+)
+```
+
+```bash cURL
+curl https://app.cubehosting.com.br/api/email/contacts \
+  -H "Authorization: Bearer $CUBE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"carla@exemplo.com","firstName":"Carla","listIds":["Novidades"]}'
+```
+
+</CodeGroup>
+
+| Campo | O que é |
+| --- | --- |
+| `email` | O e-mail do contato. |
+| `firstName`, `lastName` | Nome e sobrenome. Sem o campo, fica o que já estava. |
+| `properties` | Até 50 campos, como `{ "cidade": "Recife" }`, que viram variáveis. Somam aos que o contato já tem. |
+| `listIds` | As listas, pelo nome ou pelo id. Lista que não existe na conta fica de fora. |
+
+A resposta é `201 { "id": "…", "isNew": true }` para o contato novo e `200 { "id": "…", "isNew": false }` para o que já existia. Veja também [Eventos](/email/events), que começam as automações.
+
+## Situação
+
+Na tabela, cada contato aparece como **Inscrito**, **Descadastrado** (saiu de tudo ou da lista que você filtrou) ou **Bloqueado** (o e-mail voltou ou marcou um envio seu como spam). Quem se descadastrou fica nos contatos e não pode ser apagado, para não receber de novo o que pediu para parar.

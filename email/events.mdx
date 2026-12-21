@@ -1,0 +1,65 @@
+---
+title: "Eventos"
+description: "Avise a Cube do que acontece no seu projeto, como um cadastro ou uma compra, para começar e continuar as automações."
+icon: "zap"
+---
+
+Um **evento** é o seu código dizendo que algo aconteceu com uma pessoa: `cadastro`, `compra`, `carrinho_abandonado`. Ele começa as [automações](/email/automations) com esse gatilho e solta quem estava no passo **Esperar evento**.
+
+## Mandar um evento
+
+`POST /email/events` com uma chave que tenha a permissão **E-mail · enviar eventos** (`email-events:send`, no modelo **Só E-mail**):
+
+<CodeGroup>
+
+```javascript Node.js
+await fetch('https://app.cubehosting.com.br/api/email/events', {
+  method: 'POST',
+  headers: {
+    authorization: `Bearer ${process.env.CUBE_API_KEY}`,
+    'content-type': 'application/json',
+  },
+  body: JSON.stringify({
+    email: 'carla@exemplo.com',
+    event: 'compra',
+    properties: { pedido: '1042', valor: 189.9 },
+  }),
+});
+```
+
+```python Python
+import os
+import requests
+
+requests.post(
+    "https://app.cubehosting.com.br/api/email/events",
+    headers={"Authorization": f"Bearer {os.environ['CUBE_API_KEY']}"},
+    json={
+        "email": "carla@exemplo.com",
+        "event": "compra",
+        "properties": {"pedido": "1042", "valor": 189.9},
+    },
+    timeout=20,
+)
+```
+
+```bash cURL
+curl https://app.cubehosting.com.br/api/email/events \
+  -H "Authorization: Bearer $CUBE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"carla@exemplo.com","event":"compra","properties":{"pedido":"1042"}}'
+```
+
+</CodeGroup>
+
+| Campo | O que é |
+| --- | --- |
+| `email` | O e-mail da pessoa. |
+| `event` | O nome do evento, em minúsculas: letras, números, `_`, `-` e `.`, até 64. |
+| `properties` | Até 50 campos, que viram variáveis nos e-mails da automação (`{{pedido}}`) e podem entrar nas condições. |
+
+A resposta é `201 { "id": "…" }`.
+
+- Se a pessoa ainda não é contato, ela entra nos contatos **sem lista**: só recebe e-mail de automação depois de estar inscrita na lista dela. Para pôr na lista, use [`POST /email/contacts`](/email/contacts#pela-api) antes do evento.
+- São até 10 eventos por segundo e 100 mil em 24 horas por conta. Passou disso: `429`.
+- Os eventos ficam guardados por 30 dias.

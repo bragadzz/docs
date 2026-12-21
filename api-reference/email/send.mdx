@@ -1,0 +1,30 @@
+---
+title: "Enviar um e-mail"
+openapi: "POST /emails"
+description: "Envie com o seu domínio no remetente, com o conteúdo no pedido ou com um modelo."
+---
+
+Use a chave do modelo **Só E-mail** (permissão `emails:send`), guardada numa variável de ambiente do projeto. O guia completo, com exemplos em cada linguagem, está em [E-mail](/hosting/email); o envio com modelo, em [Modelos](/email/templates).
+
+- Cada destinatário conta um no limite do dia; depois dele, saem os [e-mails extras](/email/extra-emails).
+- Na conta nova, vale também o [teto por hora](/hosting/email#conta-nova).
+- Com `Idempotency-Key`, o pedido repetido devolve o `id` do primeiro sem enviar de novo.
+
+## Erros comuns
+
+| Código | HTTP | O que fazer |
+| --- | --- | --- |
+| [`invalid_request`](/errors#param-invalid-request) | 400 | Confira o campo da mensagem: `from`, `to` (até 50), `subject` e `html` ou `text`, ou `template`. |
+| [`missing_variables`](/errors#param-missing-variables) | 400 | Mande em `variables` o valor das variáveis que a mensagem lista. |
+| [`email_not_in_plan`](/errors#param-email-not-in-plan) | 403 | Assine um plano pago: o Free não envia. |
+| [`email_domain_not_verified`](/errors#param-email-domain-not-verified) | 403 | Verifique o domínio do `from` em **E-mail › Domínios**. |
+| [`email_paused`](/errors#param-email-paused) | 403 | Fale com o Suporte: o envio da conta está pausado. |
+| [`email_template_not_found`](/errors#param-email-template-not-found) | 404 | Confira o nome e publique o modelo em **E-mail › Modelos**. |
+| [`recipient_blocked`](/errors#param-recipient-blocked) | 422 | Tire da lista o endereço bloqueado e envie de novo. |
+| [`email_rejected`](/errors#param-email-rejected) | 422 | Confira os endereços e o conteúdo. |
+| [`email_quota_exceeded`](/errors#param-email-quota-exceeded) | 429 | Espere a meia-noite, compre e-mails extras ou mude de plano. |
+| [`email_hourly_limit`](/errors#param-email-hourly-limit) | 429 | Espere o `Retry-After`: o teto da conta nova sobe sozinho. |
+| [`too_many_requests`](/errors#param-too-many-requests) | 429 | Passou de 60 envios por minuto: espere o `Retry-After`. |
+| [`email_unavailable`](/errors#param-email-unavailable) | 503 | Tente de novo em instantes: nada contou no limite. |
+
+Todos os códigos, com o formato do erro, em [Códigos de erro](/errors).

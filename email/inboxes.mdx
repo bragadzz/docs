@@ -1,0 +1,77 @@
+---
+title: "Caixas de entrada"
+description: "Receba e-mails no seu domínio, leia e responda pelo painel, e avise o seu projeto de cada e-mail novo por webhook."
+icon: "inbox"
+---
+
+Uma **caixa de entrada** recebe os e-mails de um endereço do seu domínio, como `suporte@loja.com.br`. Você lê e responde em **E-mail › Caixas**, e o seu projeto pode ficar sabendo de cada e-mail novo pelo webhook.
+
+## Criar uma caixa
+
+<Steps>
+  <Step title="Verifique o domínio">
+    O domínio precisa estar verificado em **E-mail › Domínios**. Veja [Verificar o domínio](/hosting/email#verificar-o-domínio).
+  </Step>
+  <Step title="Crie a caixa">
+    Em **E-mail › Caixas**, clique em **Nova caixa de entrada**, escreva o começo do endereço (`suporte`) e escolha o domínio.
+  </Step>
+  <Step title="Aponte o MX">
+    Crie no DNS o registro **MX** que o painel mostra, com prioridade 10. A caixa começa a receber quando ele aparece.
+  </Step>
+</Steps>
+
+<Warning>
+  O MX leva **todo** o e-mail do domínio para a Cube. Se o domínio já recebe e-mail no Gmail ou no Outlook, use um subdomínio, como `ajuda.loja.com.br`, para não mexer no que já funciona.
+</Warning>
+
+A conta tem até 20 caixas.
+
+## Ler e responder
+
+- Cada e-mail aparece com o remetente, o assunto, o texto, os anexos e se parece spam (fica na aba **Spam**).
+- **Responder** manda a resposta como a caixa (`suporte@loja.com.br`), no mesmo assunto, e conta no limite do dia como qualquer envio.
+- O e-mail recebido fica guardado por 90 dias, com os anexos.
+
+## Webhook
+
+Em **Configurar** na caixa, ponha o endereço do seu projeto, como `https://loja.com.br/webhooks/email`. A cada e-mail novo, a Cube manda um `POST` com o JSON:
+
+```json
+{
+  "type": "email.received",
+  "createdAt": "2026-12-21T12:00:00.000Z",
+  "data": {
+    "id": "01JFJ3…",
+    "inbox": "suporte@loja.com.br",
+    "from": { "name": "Carla", "address": "carla@exemplo.com" },
+    "to": ["suporte@loja.com.br"],
+    "cc": [],
+    "replyTo": [],
+    "subject": "Meu pedido não chegou",
+    "text": "Oi, o pedido 1042…",
+    "html": "<p>Oi, o pedido 1042…</p>",
+    "messageId": "<…@exemplo.com>",
+    "inReplyTo": null,
+    "isSpam": false,
+    "attachments": [{ "filename": "nota.pdf", "contentType": "application/pdf", "size": 48213 }]
+  }
+}
+```
+
+- O endereço precisa ser `https`, público e na porta padrão.
+- Sem resposta `2xx`, a Cube tenta de novo até 6 vezes no primeiro dia.
+
+### Conferir a assinatura
+
+O cabeçalho `Cube-Signature` traz `t=<segundos>,v1=<assinatura>`. A assinatura é o HMAC-SHA256, em hexadecimal, de `t` + `.` + o corpo exatamente como chegou, com o segredo `whsec_…` que o painel mostra ao criar a caixa. Recuse o pedido com assinatura diferente ou com `t` de mais de 5 minutos atrás.
+
+```javascript Node.js
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+function isFromCube(rawBody, header, secret) {
+  const { t, v1 } = Object.fromEntries(header.split(',').map((p) => p.split('=')));
+  if (Math.abs(Date.now() / 1000 - Number(t)) > 300) return false;
+  const expected = createHmac('sha256', secret).update(`${t}.${rawBody}`).digest('hex');
+  return v1.length === expected.length && timingSafeEqual(Buffer.from(v1), Buffer.from(expected));
+}
+```
