@@ -10543,7 +10543,7 @@
       "get": {
         "operationId": "getAlerts",
         "summary": "Ver os avisos",
-        "description": "Quais avisos por e-mail estão ligados no projeto: queda, loop de erro, memória alta e erro nos logs, e se eles também saem por mensagem direta no Discord (`isDiscordEnabled`, só com o Discord vinculado à conta: `isDiscordLinked`), e se a queda e o loop trazem a explicação de Cube AI (`isAiExplanationEnabled`). Os avisos existem nos planos pagos; no Free, `isAvailable` é `false` e todos vêm `false`. Ligar e desligar é pelo painel, em Configurações › Avisos. Guia em [Avisos por e-mail](/hosting/alerts).\n\n**Permissão da chave:** `projects:read` (Projetos · ver). Veja [Chaves de API](/api-keys).",
+        "description": "Quais avisos por e-mail estão ligados no projeto: queda, loop de erro, memória alta e erro nos logs, os seus limites de processador, memória e rede (`thresholds`), e se eles também saem por mensagem direta no Discord (`isDiscordEnabled`, só com o Discord vinculado à conta: `isDiscordLinked`), e se a queda e o loop trazem a explicação de Cube AI (`isAiExplanationEnabled`). Os avisos existem nos planos pagos; no Free, `isAvailable` é `false` e todos vêm `false`. Ligar e desligar é pelo painel, em Configurações › Avisos. Guia em [Avisos por e-mail](/hosting/alerts).\n\n**Permissão da chave:** `projects:read` (Projetos · ver). Veja [Chaves de API](/api-keys).",
         "tags": [
           "Avisos"
         ],
@@ -10585,7 +10585,27 @@
                   "isLogErrorEnabled": true,
                   "isDiscordEnabled": true,
                   "isAiExplanationEnabled": true,
-                  "isDiscordLinked": true
+                  "isDiscordLinked": true,
+                  "thresholds": [
+                    {
+                      "metric": "cpu",
+                      "isEnabled": true,
+                      "threshold": 80,
+                      "minutes": 10
+                    },
+                    {
+                      "metric": "memory",
+                      "isEnabled": true,
+                      "threshold": 75,
+                      "minutes": 15
+                    },
+                    {
+                      "metric": "network",
+                      "isEnabled": false,
+                      "threshold": 5,
+                      "minutes": 5
+                    }
+                  ]
                 }
               }
             }
@@ -21084,7 +21104,8 @@
           "isLogErrorEnabled",
           "isDiscordEnabled",
           "isAiExplanationEnabled",
-          "isDiscordLinked"
+          "isDiscordLinked",
+          "thresholds"
         ],
         "properties": {
           "isAvailable": {
@@ -21118,6 +21139,44 @@
           "isDiscordLinked": {
             "type": "boolean",
             "description": "A conta tem um Discord vinculado; sem ele, o Discord não liga."
+          },
+          "thresholds": {
+            "type": "array",
+            "description": "Os seus limites: sempre os três (`cpu`, `memory`, `network`), nessa ordem. Avisa quando o projeto no ar passa do limite em todos os minutos de `minutes` seguidos; o mesmo limite só avisa de novo 6 horas depois. Sem nada salvo, vêm desligados com 80% por 10 min, 80% por 10 min e 5 MB/s por 5 min. Guia em [Seus limites](/hosting/alerts#seus-limites).",
+            "items": {
+              "type": "object",
+              "required": [
+                "metric",
+                "isEnabled",
+                "threshold",
+                "minutes"
+              ],
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "cpu",
+                    "memory",
+                    "network"
+                  ],
+                  "description": "`cpu`: % do processador do plano. `memory`: % da memória reservada do projeto. `network`: MB/s recebidos + enviados."
+                },
+                "isEnabled": {
+                  "type": "boolean",
+                  "description": "O limite está ligado. No Free, sempre `false`."
+                },
+                "threshold": {
+                  "type": "number",
+                  "description": "O limite: de 1 a 100 (%) no processador e na memória, de 0,1 a 1.000 (MB/s) na rede, com até uma casa decimal."
+                },
+                "minutes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60,
+                  "description": "Por quantos minutos seguidos o uso precisa ficar acima do limite."
+                }
+              }
+            }
           }
         }
       },

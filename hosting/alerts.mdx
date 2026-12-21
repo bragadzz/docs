@@ -1,6 +1,6 @@
 ---
 title: "Avisos por e-mail, Discord e no celular"
-description: "Receba um e-mail (e, se quiser, Discord e celular) quando o projeto cai, entra em loop, fica com a memória alta ou mostra um erro nos logs."
+description: "Receba um e-mail, Discord ou celular quando o projeto cai, entra em loop, mostra um erro nos logs ou passa do limite de uso que você escolher."
 icon: "bell"
 ---
 
@@ -23,6 +23,8 @@ Nos planos pagos, a Cube manda um e-mail para o endereço da sua conta quando al
   </Card>
 </Columns>
 
+Além desses, você pode ligar [os seus limites](#seus-limites) de processador, memória e rede.
+
 Cada e-mail diz o que houve, quando (horário de Brasília), o motivo que dá para saber (o código de saída, a falta de memória ou o pico de memória) e o que fazer, com o link direto para os logs ou para o projeto no painel. A queda e o loop trazem também a [explicação de Cube AI](#por-que-caiu-cube-ai): a causa provável, lida no log, e o que mudar.
 
 <Note>
@@ -38,6 +40,24 @@ Cada projeto tem os seus avisos, todos ligados por padrão:
 3. Clique em **Salvar alterações**.
 
 A mudança entra na [Atividade](/hosting/logs-and-metrics) da conta. Um aviso desligado depois de acontecer não é enviado. Pela API, dá para ver quais estão ligados com [Ver os avisos](/api-reference/projects/alerts); mudar é só pelo painel.
+
+## Seus limites
+
+Além dos avisos acima, você escolhe quando avisar sobre o uso do projeto. Em **Configurações** › **Avisos**, na parte **Seus limites**, cada medida tem um limite e um tempo:
+
+| Medida | O limite | Faixa |
+| --- | --- | --- |
+| **Processador** | % do processador que o seu plano reserva (como na Visão geral) | 1 a 100% |
+| **Memória** | % da memória reservada do projeto | 1 a 100% |
+| **Rede** | MB/s recebidos + enviados | 0,1 a 1.000 MB/s |
+
+1. Ligue a medida.
+2. Escolha o limite em **Avisar acima de** e o tempo em **Por quantos minutos seguidos** (de 1 a 60).
+3. Clique em **Salvar alterações**.
+
+A Cube mede a média de cada minuto. O aviso sai quando o projeto no ar fica acima do limite em todos os minutos do tempo escolhido. Por exemplo: "Bot da loja passou do seu limite de processador. Em 20/12 às 14:32, o bot ficou 10 minutos seguidos acima de 80% do processador (pico de 97%)."
+
+Os limites vêm desligados. O aviso sai pelos mesmos caminhos dos outros (e-mail, Discord, celular e a central de Avisos), com as mesmas regras abaixo. Eles valem nos planos pagos.
 
 ## Por que caiu (Cube AI)
 
@@ -60,7 +80,7 @@ Pela API, [Ver os avisos](/api-reference/projects/alerts) mostra `isAiExplanatio
 - **Um e-mail por vez:** o que aconteceu com os seus projetos nesses minutos vai num e-mail só.
 - **O mesmo aviso, no máximo 1 vez por hora** em cada projeto: um bot que cai de novo nesse meio tem as quedas somadas no próximo e-mail ("caiu 7 vezes").
 - **No máximo 3 e-mails por hora** por conta: o que passar disso vai junto no e-mail seguinte, como resumo.
-- **Memória alta:** depois de um aviso, o próximo do mesmo projeto só sai 6 horas depois, mesmo que a memória tenha baixado no meio.
+- **Memória alta e seus limites:** depois de um aviso, o próximo igual do mesmo projeto só sai 6 horas depois, mesmo que o uso tenha baixado no meio.
 - **Erro nos logs:** o erro novo avisa. O mesmo erro só avisa de novo 6 horas depois, ou antes se ficar 10 vezes mais frequente. Erros diferentes da mesma leitura vão num aviso só.
 
 Cada e-mail enviado aparece na página **Atividade** do painel como "Enviamos um aviso por e-mail sobre o bot …", com o que houve.
@@ -69,7 +89,7 @@ Cada e-mail enviado aparece na página **Atividade** do painel como "Enviamos um
 
 Os avisos que a Cube manda por e-mail também ficam no painel, no menu da conta (embaixo, na barra lateral), em **Avisos** (`/notifications`). O número azul ao lado mostra quantos você ainda não leu. Os códigos de verificação e os links de redefinir a senha e de confirmar o e-mail não são avisos: esses ficam só no e-mail.
 
-- **O que aparece:** as quedas, os loops, a memória alta e os erros nos logs dos projetos; a cobrança e o plano (renovação, pagamento atrasado, conta suspensa, projetos que serão apagados ou foram apagados, pagamento confirmado, crédito, troca de plano e o fim do beta); e os avisos de segurança (senha trocada, verificação em duas etapas ligada ou desligada, chave de API criada e troca de e-mail).
+- **O que aparece:** as quedas, os loops, a memória alta, os erros nos logs e os seus limites dos projetos; a cobrança e o plano (renovação, pagamento atrasado, conta suspensa, projetos que serão apagados ou foram apagados, pagamento confirmado, crédito, troca de plano e o fim do beta); e os avisos de segurança (senha trocada, verificação em duas etapas ligada ou desligada, chave de API criada e troca de e-mail).
 - Cada aviso tem o texto do e-mail, a data, o projeto e o botão para abrir a tela certa (os logs, o projeto, Plano e cobrança ou, no aviso de projeto apagado, [Backups](/hosting/backups), onde fica a cópia dos arquivos). Abrir o aviso marca como lido; dá para marcar um por um ou **Marcar todos como lidos**, e filtrar só os **Não lidos**.
 - Os avisos ficam **90 dias**. O Pix copia e cola e o link "não fui eu" da troca de e-mail ficam só no e-mail.
 - Embaixo, **Avisos de cada projeto** mostra os quatro interruptores (Queda, Loop de erro, Memória alta, Erro nos logs) de todos os projetos numa tabela só. São os mesmos de Configurações › Avisos: mudar ali vale na hora, nos dois lugares.

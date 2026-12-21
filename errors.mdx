@@ -798,6 +798,12 @@ Veja [Deploy pelo GitHub](/github). Esses códigos aparecem no painel e no `resu
 
 Veja [Avisos por e-mail](/hosting/alerts).
 
+<ResponseField name="invalid_threshold" type="HTTP 400">
+  Um dos seus limites de aviso está fora da faixa, ou veio duas vezes a mesma medida.
+
+  **O que fazer:** Use de 1 a 100% no processador e na memória, ou de 0,1 a 1.000 MB/s na rede, por 1 a 60 minutos, um limite por medida. Veja [Seus limites](/hosting/alerts#seus-limites).
+</ResponseField>
+
 <ResponseField name="alerts_not_allowed" type="HTTP 403">
   Os avisos por e-mail são dos planos pagos, então não dá para ligar no Free.
 

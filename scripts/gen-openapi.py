@@ -2410,7 +2410,8 @@ paths["/projects/{id}/alerts"] = {
         "operationId": "getAlerts",
         "summary": "Ver os avisos",
         "description": (
-            "Quais avisos por e-mail estão ligados no projeto: queda, loop de erro, memória alta e erro nos logs, e se "
+            "Quais avisos por e-mail estão ligados no projeto: queda, loop de erro, memória alta e erro nos logs, "
+            "os seus limites de processador, memória e rede (`thresholds`), e se "
             "eles também saem por mensagem direta no Discord (`isDiscordEnabled`, só com o Discord "
             "vinculado à conta: `isDiscordLinked`), e se a queda e o loop trazem a explicação de Cube AI "
             "(`isAiExplanationEnabled`). "
@@ -2433,7 +2434,11 @@ paths["/projects/{id}/alerts"] = {
                 "description": "Os avisos do projeto.",
                 "content": {"application/json": {
                     "schema": ref("AlertSettings"),
-                    "example": {"isAvailable": True, "isCrashEnabled": True, "isCrashLoopEnabled": True, "isHighMemoryEnabled": False, "isLogErrorEnabled": True, "isDiscordEnabled": True, "isAiExplanationEnabled": True, "isDiscordLinked": True},
+                    "example": {"isAvailable": True, "isCrashEnabled": True, "isCrashLoopEnabled": True, "isHighMemoryEnabled": False, "isLogErrorEnabled": True, "isDiscordEnabled": True, "isAiExplanationEnabled": True, "isDiscordLinked": True, "thresholds": [
+                        {"metric": "cpu", "isEnabled": True, "threshold": 80, "minutes": 10},
+                        {"metric": "memory", "isEnabled": True, "threshold": 75, "minutes": 15},
+                        {"metric": "network", "isEnabled": False, "threshold": 5, "minutes": 5},
+                    ]},
                 }},
             },
             "401": R401,
@@ -3849,7 +3854,7 @@ components = {
         },
         "AlertSettings": {
             "type": "object",
-            "required": ["isAvailable", "isCrashEnabled", "isCrashLoopEnabled", "isHighMemoryEnabled", "isLogErrorEnabled", "isDiscordEnabled", "isAiExplanationEnabled", "isDiscordLinked"],
+            "required": ["isAvailable", "isCrashEnabled", "isCrashLoopEnabled", "isHighMemoryEnabled", "isLogErrorEnabled", "isDiscordEnabled", "isAiExplanationEnabled", "isDiscordLinked", "thresholds"],
             "properties": {
                 "isAvailable": {"type": "boolean", "description": "`true` nos planos pagos, que têm os avisos por e-mail."},
                 "isCrashEnabled": {"type": "boolean", "description": "E-mail quando o processo cai e o reinício automático sobe de novo (quedas seguidas vêm somadas)."},
@@ -3859,6 +3864,20 @@ components = {
                 "isDiscordEnabled": {"type": "boolean", "description": "Os mesmos avisos também por mensagem direta do bot da Cube no Discord, junto do e-mail. Guia em [Avisos por e-mail e Discord](/hosting/alerts#discord)."},
                 "isAiExplanationEnabled": {"type": "boolean", "description": "Os avisos de queda e de loop trazem a explicação curta de Cube AI (a causa provável e o que fazer), feita a partir do log da queda. Ligado por padrão. Guia em [Por que caiu (Cube AI)](/hosting/alerts#por-que-caiu-cube-ai)."},
                 "isDiscordLinked": {"type": "boolean", "description": "A conta tem um Discord vinculado; sem ele, o Discord não liga."},
+                "thresholds": {
+                    "type": "array",
+                    "description": "Os seus limites: sempre os três (`cpu`, `memory`, `network`), nessa ordem. Avisa quando o projeto no ar passa do limite em todos os minutos de `minutes` seguidos; o mesmo limite só avisa de novo 6 horas depois. Sem nada salvo, vêm desligados com 80% por 10 min, 80% por 10 min e 5 MB/s por 5 min. Guia em [Seus limites](/hosting/alerts#seus-limites).",
+                    "items": {
+                        "type": "object",
+                        "required": ["metric", "isEnabled", "threshold", "minutes"],
+                        "properties": {
+                            "metric": {"type": "string", "enum": ["cpu", "memory", "network"], "description": "`cpu`: % do processador do plano. `memory`: % da memória reservada do projeto. `network`: MB/s recebidos + enviados."},
+                            "isEnabled": {"type": "boolean", "description": "O limite está ligado. No Free, sempre `false`."},
+                            "threshold": {"type": "number", "description": "O limite: de 1 a 100 (%) no processador e na memória, de 0,1 a 1.000 (MB/s) na rede, com até uma casa decimal."},
+                            "minutes": {"type": "integer", "minimum": 1, "maximum": 60, "description": "Por quantos minutos seguidos o uso precisa ficar acima do limite."},
+                        },
+                    },
+                },
             },
         },
         "AccountBackups": {
