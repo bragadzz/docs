@@ -4,7 +4,7 @@ openapi: "GET /plans"
 description: "Os planos da Cube, com a memória mínima de cada projeto e quantos bots ou sites e APIs cabem em cada um."
 ---
 
-Devolve os planos da Cube, do Free ao Empresas: memória, processador, preço mensal e anual e os limites de cada um. É público: não precisa de chave.
+Devolve os planos da Cube, do Free ao Empresas: memória, processador, preço mensal, trimestral e anual e os limites de cada um. É público: não precisa de chave.
 
 - `minMemoryMb` é a memória mínima de cada tipo no plano: bot **256 MB** nos planos pagos e **100 MB** no Free; site ou API **512 MB**.
 - `maxBots` e `maxSites` dizem quantos cabem, cada um com esse mínimo: no Block, **4 bots ou 2 sites/APIs**, e o dobro a cada plano. Bots, sites e bancos dividem a mesma memória, então é um **ou** outro, não a soma.

@@ -4225,7 +4225,7 @@
       "post": {
         "operationId": "previewGiftCode",
         "summary": "Prévia de código de presente",
-        "description": "Diz o que o código faria na conta, **sem resgatar**. O que o código faz depende do plano da conta agora, comparado pela memória (o preço mensal só converte os dias; no anual, o preço do ano ÷ 12):\n\n- `plan_started`: no **Free**, a conta passa ao plano do código pelos dias dele (`endsAt`) e depois volta ao Free (`returnsToPlan`).\n- `days_added`: no **mesmo plano** pago, os dias entram no fim do ciclo (`paidUntil`).\n- `plan_upgraded`: num plano **maior**, sobe na hora até `endsAt`, e o vencimento do plano pago anda os mesmos dias.\n- `days_converted`: num plano **menor**, vira dias do plano de agora pelo valor: piso(dias × preço do código ÷ preço do plano), no mínimo 1.\n\nNo plano liberado pela equipe, não há vencimento: só o código de um plano com mais memória vale (`plan_without_cycle` nos outros).\n\nPede a chave com a permissão `gift-codes:redeem` criada na própria conta. Até 10 tentativas a cada 15 minutos por IP e por conta. Veja [Códigos de presente](/account/gift-codes).\n\n**Permissão da chave:** `gift-codes:redeem` (Códigos de presente · resgatar). Veja [Chaves de API](/api-keys).",
+        "description": "Diz o que o código faria na conta, **sem resgatar**. O que o código faz depende do plano da conta agora, comparado pela memória (o preço mensal só converte os dias; no trimestral, o preço dos 3 meses ÷ 3; no anual, o preço do ano ÷ 12):\n\n- `plan_started`: no **Free**, a conta passa ao plano do código pelos dias dele (`endsAt`) e depois volta ao Free (`returnsToPlan`).\n- `days_added`: no **mesmo plano** pago, os dias entram no fim do ciclo (`paidUntil`).\n- `plan_upgraded`: num plano **maior**, sobe na hora até `endsAt`, e o vencimento do plano pago anda os mesmos dias.\n- `days_converted`: num plano **menor**, vira dias do plano de agora pelo valor: piso(dias × preço do código ÷ preço do plano), no mínimo 1.\n\nNo plano liberado pela equipe, não há vencimento: só o código de um plano com mais memória vale (`plan_without_cycle` nos outros).\n\nPede a chave com a permissão `gift-codes:redeem` criada na própria conta. Até 10 tentativas a cada 15 minutos por IP e por conta. Veja [Códigos de presente](/account/gift-codes).\n\n**Permissão da chave:** `gift-codes:redeem` (Códigos de presente · resgatar). Veja [Chaves de API](/api-keys).",
         "tags": [
           "Conta"
         ],
@@ -4626,7 +4626,7 @@
       "post": {
         "operationId": "redeemGiftCode",
         "summary": "Resgatar código de presente",
-        "description": "Resgata o código na conta da chave: o código vale uma vez, e a conta tem um presente por vez (o segundo recebe `gift_already_active` até o primeiro acabar). O resgate entra na Atividade da conta com o nome da chave. Os dias de presente não entram no reembolso de 7 dias. O que o código faz depende do plano da conta agora, comparado pela memória (o preço mensal só converte os dias; no anual, o preço do ano ÷ 12):\n\n- `plan_started`: no **Free**, a conta passa ao plano do código pelos dias dele (`endsAt`) e depois volta ao Free (`returnsToPlan`).\n- `days_added`: no **mesmo plano** pago, os dias entram no fim do ciclo (`paidUntil`).\n- `plan_upgraded`: num plano **maior**, sobe na hora até `endsAt`, e o vencimento do plano pago anda os mesmos dias.\n- `days_converted`: num plano **menor**, vira dias do plano de agora pelo valor: piso(dias × preço do código ÷ preço do plano), no mínimo 1.\n\nNo plano liberado pela equipe, não há vencimento: só o código de um plano com mais memória vale (`plan_without_cycle` nos outros).\n\nPede a chave com a permissão `gift-codes:redeem` criada na própria conta. Até 10 tentativas a cada 15 minutos por IP e por conta. Veja [Códigos de presente](/account/gift-codes).\n\n**Permissão da chave:** `gift-codes:redeem` (Códigos de presente · resgatar). Veja [Chaves de API](/api-keys).",
+        "description": "Resgata o código na conta da chave: o código vale uma vez, e a conta tem um presente por vez (o segundo recebe `gift_already_active` até o primeiro acabar). O resgate entra na Atividade da conta com o nome da chave. Os dias de presente não entram no reembolso de 7 dias. O que o código faz depende do plano da conta agora, comparado pela memória (o preço mensal só converte os dias; no trimestral, o preço dos 3 meses ÷ 3; no anual, o preço do ano ÷ 12):\n\n- `plan_started`: no **Free**, a conta passa ao plano do código pelos dias dele (`endsAt`) e depois volta ao Free (`returnsToPlan`).\n- `days_added`: no **mesmo plano** pago, os dias entram no fim do ciclo (`paidUntil`).\n- `plan_upgraded`: num plano **maior**, sobe na hora até `endsAt`, e o vencimento do plano pago anda os mesmos dias.\n- `days_converted`: num plano **menor**, vira dias do plano de agora pelo valor: piso(dias × preço do código ÷ preço do plano), no mínimo 1.\n\nNo plano liberado pela equipe, não há vencimento: só o código de um plano com mais memória vale (`plan_without_cycle` nos outros).\n\nPede a chave com a permissão `gift-codes:redeem` criada na própria conta. Até 10 tentativas a cada 15 minutos por IP e por conta. Veja [Códigos de presente](/account/gift-codes).\n\n**Permissão da chave:** `gift-codes:redeem` (Códigos de presente · resgatar). Veja [Chaves de API](/api-keys).",
         "tags": [
           "Conta"
         ],
@@ -13368,7 +13368,7 @@
       "get": {
         "operationId": "listPlans",
         "summary": "Listar planos",
-        "description": "Os planos da Cube, do Free ao Empresas: memória, processador, preço mensal e anual e os limites de cada um. O **Empresas** vem em 17 tamanhos (`enterprise-32` a `enterprise-1024`, a memória em GB), depois do Monolith; não há plano sob medida. `isAvailable` diz se o plano pode ser contratado agora: o Monolith e o Empresas estão sempre à venda, e `false` = os nossos servidores estão cheios de verdade agora (\"Indisponível no momento\"), e o checkout recusa sem gerar Pix; libera sozinho. `minMemoryMb` é a memória mínima de cada tipo no plano (bot 256 MB nos pagos e 100 MB no Free; site 512 MB), e `maxBots` e `maxSites` dizem quantos cabem, cada um com esse mínimo. Público: não precisa de chave. Guia em [Planos e memória](/account/plans).",
+        "description": "Os planos da Cube, do Free ao Empresas: memória, processador, preço mensal, trimestral e anual e os limites de cada um. O **Empresas** vem em 17 tamanhos (`enterprise-32` a `enterprise-1024`, a memória em GB), depois do Monolith; não há plano sob medida. `isAvailable` diz se o plano pode ser contratado agora: o Monolith e o Empresas estão sempre à venda, e `false` = os nossos servidores estão cheios de verdade agora (\"Indisponível no momento\"), e o checkout recusa sem gerar Pix; libera sozinho. `minMemoryMb` é a memória mínima de cada tipo no plano (bot 256 MB nos pagos e 100 MB no Free; site 512 MB), e `maxBots` e `maxSites` dizem quantos cabem, cada um com esse mínimo. Público: não precisa de chave. Guia em [Planos e memória](/account/plans).",
         "tags": [
           "Conta"
         ],
@@ -13413,6 +13413,7 @@
                     "databases": 0,
                     "hasCustomDomain": false,
                     "priceCents": 0,
+                    "quarterlyPriceCents": 0,
                     "annualPriceCents": 0,
                     "isForSale": true,
                     "isAvailable": true,
@@ -13443,6 +13444,7 @@
                     "databases": 0,
                     "hasCustomDomain": true,
                     "priceCents": 599,
+                    "quarterlyPriceCents": 1617,
                     "annualPriceCents": 5750,
                     "isForSale": true,
                     "isAvailable": true,
@@ -13473,6 +13475,7 @@
                     "databases": 3,
                     "hasCustomDomain": true,
                     "priceCents": 2099,
+                    "quarterlyPriceCents": 5667,
                     "annualPriceCents": 20150,
                     "isForSale": true,
                     "isAvailable": true,
@@ -13503,6 +13506,7 @@
                     "databases": 12,
                     "hasCustomDomain": true,
                     "priceCents": 7499,
+                    "quarterlyPriceCents": 20247,
                     "annualPriceCents": 71990,
                     "isForSale": true,
                     "isAvailable": true,
@@ -13533,6 +13537,7 @@
                     "databases": 64,
                     "hasCustomDomain": true,
                     "priceCents": 14990,
+                    "quarterlyPriceCents": 40473,
                     "annualPriceCents": 143904,
                     "isForSale": true,
                     "isAvailable": true,
@@ -20045,6 +20050,7 @@
           "databases",
           "hasCustomDomain",
           "priceCents",
+          "quarterlyPriceCents",
           "annualPriceCents",
           "isForSale",
           "isAvailable",
@@ -20119,6 +20125,10 @@
           "priceCents": {
             "type": "integer",
             "description": "Preço do mês em centavos (0 no Free)."
+          },
+          "quarterlyPriceCents": {
+            "type": "integer",
+            "description": "Preço de 3 meses num Pix só, com 10% de desconto."
           },
           "annualPriceCents": {
             "type": "integer",
