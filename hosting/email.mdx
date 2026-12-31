@@ -49,7 +49,9 @@ Nas primeiras semanas, a conta envia no máximo por hora, contando os últimos 6
     No painel, abra **E-mail** e clique em **Adicionar domínio**. Digite só o nome, como `loja.com.br`. Para usar um subdomínio no remetente, adicione o subdomínio.
   </Step>
   <Step title="Crie os dois registros">
-    Copie os dois registros **TXT** para onde você gerencia o DNS do domínio. O primeiro (`cube._domainkey`) prova que o e-mail é seu e libera o envio. O segundo (`_dmarc`) protege o domínio contra golpe e é recomendado. Se o domínio já tem um registro `_dmarc`, mantenha o seu.
+    **Configurar em um clique com a Cloudflare:** se o DNS do domínio está na Cloudflare, o painel mostra **Configurar em um clique**. Você confirma na Cloudflare, e os registros são criados sozinhos; quem já tem `_dmarc` fica com o dele.
+
+    Em outro provedor, copie os dois registros **TXT** para onde você gerencia o DNS do domínio. O primeiro (`cube._domainkey`) prova que o e-mail é seu e libera o envio. O segundo (`_dmarc`) protege o domínio contra golpe e é recomendado. Se o domínio já tem um registro `_dmarc`, mantenha o seu.
   </Step>
   <Step title="Espere a verificação">
     A Cube confere sozinha a cada minuto. Para não esperar, clique em **Verificar agora**. Quando aparecer **Pronto para enviar**, o seu projeto já pode usar o domínio.

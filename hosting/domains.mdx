@@ -64,6 +64,8 @@ Com todos em uso, um domínio novo é recusado (`plan_limit_reached`) com o plan
     | `TXT` | `_cube-verify.loja.com.br` | `cube-verify=…` (o do painel) | Prova que o domínio é seu |
 
     O `www` e a raiz usam o **mesmo TXT**; o `www` precisa do próprio `CNAME` (`www.loja.com.br` → `domains.cubehost.dev`). Para a raiz (`loja.com.br`, sem nada antes), veja antes [Domínio na raiz](#domínio-na-raiz).
+
+    **Configurar em um clique com a Cloudflare:** se o DNS do domínio está na Cloudflare, o painel mostra **Configurar em um clique**. Você confirma na Cloudflare, e o `CNAME` e o TXT são criados sozinhos. Vale para subdomínio (`www`, `app`…); a raiz continua à mão.
   </Step>
   <Step title="Espere o Ativo">
     A Cube confere sozinha a cada minuto, e o status muda de **Verificando** para **Ativo**. A mudança no DNS pode levar alguns minutos. O HTTPS sai sozinho. **Verificar** confere na hora.
