@@ -126,7 +126,7 @@ O WordPress oficial, com o MySQL criado junto. Na primeira vez que o projeto ini
 
 - **Domínio próprio**: ligue o domínio ao projeto. O WordPress usa o endereço pelo qual foi aberto, sem mexer no `wp-config.php`.
 - **Plugins, temas e atualizações**: pelo painel do WordPress. A Cube só instala na primeira vez e nunca troca o que já existe.
-- **E-mail**: o projeto não envia e-mail sozinho. Para recuperar a senha e mandar formulários, instale um plugin de SMTP e use a sua caixa de e-mail.
+- **E-mail**: o projeto não envia e-mail sozinho. Para recuperar a senha e mandar formulários, instale um plugin que envie pela API do seu serviço de e-mail. Plugin que usa SMTP não funciona, porque as portas 25, 465 e 587 são bloqueadas em todos os projetos.
 - **Envio de arquivos**: até 64 MB por arquivo.
 - **Chaves de segurança**: geradas na primeira visita e guardadas fora dos arquivos do projeto. Elas não entram no backup: num projeto novo restaurado de um backup, todo mundo entra de novo.
 
