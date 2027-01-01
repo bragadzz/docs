@@ -314,11 +314,20 @@ Os arquivos lidos, nesta ordem: `squarecloud.app`, `squarecloud.config`, `disclo
 - Linguagem que a Cube ainda não tem (Kotlin…) é recusada com `unsupported_language`.
 - O site precisa ouvir na porta da variável `PORT` (8080 por padrão), nunca numa porta fixa como a 80.
 
+### Procfile
+
+Sem nenhum desses arquivos, a Cube lê o `Procfile` da raiz:
+
+- `web:` vira o `command` de um `site`. Sem ele, `worker:` vira o de um `bot`. Com os dois, vale o `web:`, e o `worker:` precisa de outro projeto.
+- `release:` roda antes do comando, com `&&`, a cada início do projeto.
+- A linguagem sai do manifesto da raiz (`package.json`, `requirements.txt`, `Gemfile`…). Sem ele, o `Procfile` é ignorado.
+- Em Go, Rust e .NET, e no PHP com `heroku-php-apache2` ou `heroku-php-nginx`, vale o comando da Cube, e o `release:` não roda.
+
 <Tip>
-  Com um `cube.json` no .zip, ele vale e o arquivo da outra hospedagem é ignorado.
+  Com um `cube.json` no .zip, ele vale e os outros arquivos são ignorados.
 </Tip>
 
-Vindo do Heroku, do Railway, da Vercel ou do Lovable? Esses arquivos não são lidos sozinhos: siga o guia de cada um em [Migrar para a Cube](/migration/heroku), com o `cube.json`, as variáveis, o banco e o domínio.
+Vindo do Heroku, do Railway, da Vercel ou do Lovable? O `Procfile` é lido sozinho; o `railway.json` e o `vercel.json`, não. Siga o guia de cada um em [Migrar para a Cube](/migration/heroku), com o `cube.json`, as variáveis, o banco e o domínio.
 
 <Info>
   A configuração fica guardada no projeto depois do primeiro envio. Um `cube.json` diferente num **novo .zip** do mesmo projeto é ignorado. Para mudar nome, linguagem, arquivo principal, comando, comando de instalação, versão, pasta servida, memória, a **Publicação na web**, subdomínio, porta ou pacotes do sistema, use **Configurações** no projeto. A porta nova vale no próximo início: até reiniciar, o site segue na porta de antes.

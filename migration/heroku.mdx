@@ -1,13 +1,13 @@
 ---
 title: "Como migrar do Heroku para a Cube"
 sidebarTitle: "Heroku"
-description: "Leve um app do Heroku para a Cube: o Procfile vira o cube.json, as Config Vars entram pelo .env, o Postgres vem num dump e o domínio muda de CNAME."
+description: "Leve um app do Heroku para a Cube: o Procfile já vale, as Config Vars entram pelo .env, o Postgres vem num dump e o domínio muda de CNAME."
 icon: "arrow-right-left"
 ---
 
 <img src="/images/banners/comecando.png" alt="" className="cube-banner" noZoom />
 
-Seu app sai do Heroku em cinco passos: o código, o `cube.json`, as variáveis, o banco e o domínio. O app continua no ar lá até o último passo, então dá para testar tudo na Cube antes de trocar.
+Seu app sai do Heroku em cinco passos: o código, o comando, as variáveis, o banco e o domínio. O app continua no ar lá até o último passo, então dá para testar tudo na Cube antes de trocar.
 
 <Note>
   Sites e APIs são dos planos pagos, a partir do **Block**. Bancos de dados vêm a partir do **Stack**. Veja os [planos](/account/plans).
@@ -22,9 +22,11 @@ O código que está no Heroku é o do seu repositório. Use um dos dois caminhos
 
 Envie o código-fonte: a Cube instala as dependências e faz o build a cada envio, como o Heroku. Veja [Envie o código-fonte](/hosting/source-code).
 
-## 2. Troque o Procfile pelo cube.json
+## 2. Confira o comando
 
-A Cube não lê o `Procfile`. Escreva um [`cube.json`](/cube-json) na raiz, ao lado dele:
+Sem `cube.json`, a Cube lê o `Procfile` da raiz: `web:` vira o comando de um site, `worker:` vira o de um bot e `release:` roda antes, a cada início. Em Go, Rust e .NET, vale o comando do build da Cube.
+
+Escreva um [`cube.json`](/cube-json) ao lado dele quando quiser escolher a versão e a memória ou mudar o comando. Com os dois, vale o `cube.json`:
 
 | No Heroku | No `cube.json` |
 | --- | --- |
@@ -171,7 +173,7 @@ Domínio na raiz (`loja.com.br`, sem nada antes)? Veja [Domínio na raiz](/hosti
 
 | No Heroku | Na Cube |
 | --- | --- |
-| `Procfile` | [`cube.json`](/cube-json) |
+| `Procfile` | O mesmo `Procfile`, ou o [`cube.json`](/cube-json) |
 | Config Vars | [Variáveis de ambiente](/hosting/environment-variables), cifradas |
 | Heroku Postgres e Heroku Redis | [Bancos de dados](/hosting/databases) na rede da sua conta, com backup diário |
 | `heroku logs --tail` | [Logs e métricas](/hosting/logs-and-metrics) no painel e na [CLI](/cli) |
