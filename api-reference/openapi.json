@@ -21935,7 +21935,7 @@
               "empty",
               "backup_failed"
             ],
-            "description": "`too_large`: o projeto passa de 500 MB ou de 20.000 arquivos sem as dependências. `empty`: não há arquivo para guardar. `backup_failed`: falha do nosso lado; tente de novo."
+            "description": "`too_large`: o projeto, sem as dependências, passa do espaço em disco do plano ou de 1 milhão de arquivos (100 mil no Free). `empty`: não há arquivo para guardar. `backup_failed`: falha do nosso lado; tente de novo."
           },
           "message": {
             "type": "string",

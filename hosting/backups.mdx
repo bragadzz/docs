@@ -56,7 +56,7 @@ Cada backup fica guardado por até **30 dias**. O plano define quantos ficam por
 - **Não entram:** `node_modules`, `venv`, `.venv`, `__pycache__` e `.git`, a pasta `vendor` de um projeto PHP (com o `composer.json` na raiz), atalhos (links simbólicos) e arquivos especiais.
 - A configuração do projeto (nome, tipo, linguagem e versão, comando, arquivo principal, memória, porta, build e subdomínio) e as variáveis de ambiente não entram no `.zip`, mas ficam **guardadas junto** do backup (as variáveis, cifradas), para o [Restaurar como novo](#restaurar-como-novo). Restaurar no mesmo projeto não mexe nelas: valem as do projeto.
 
-Um backup vai até **500 MB** e **20.000 arquivos**, sem contar as dependências. Passou disso, o backup aparece como "Não deu certo" com o motivo: apague o que o projeto não usa, como logs antigos, e tente de novo. O automático de um projeto grande demais ou vazio só tenta de novo no dia seguinte.
+Um backup vai até o **espaço em disco do projeto no seu plano** e **1 milhão de arquivos** (100 mil no Free), sem contar as dependências. Quando um projeto tem uma cópia acima de **2 GB**, ficam guardadas só as **2 mais novas** dele. Passou do limite, o backup aparece como "Não deu certo" com o motivo: apague o que o projeto não usa, como logs antigos, e tente de novo. O automático de um projeto grande demais ou vazio só tenta de novo no dia seguinte.
 
 ## Restaurar
 
